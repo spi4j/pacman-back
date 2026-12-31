@@ -22,6 +22,8 @@
 - 16/10/2026 : Ajouts : Complétion tests karaté au niveau du domaine.
 - 23/11/2026 : Modifications : Gestion des références et peuplement de la base de données.
 - 26/11/2026 : Ajouts : Mise en place de Stomp (Push).
+- 18/12/2026 : Ajouts : Mise en place de l'horodatage.
+- 31/12/2026 : Ajouts : Mise en place des signatures.
 ---
 
 ## 🚀 Introduction
@@ -356,7 +358,7 @@ Ces balises ont été positionnées à des endroits considérés comme stratégi
 
 ❗ Toutes les classes de haut niveau sont générées avec le nom de l'application en préfixe, cela permet de mieux les distinguer des autres classes issues de la modélisation utilisateur. Par ailleurs, toutes les options ne sont pas paramétrables au niveau du formulaire de création du projet, de nombreuses classes sont donc créées par défaut (stockage S3, gestion de la sécurité, etc...), libre au développeur de les supprimer s'il ne désire pas les utiliser. Ces classes ne sont, par la suite, pas régénérées lors des différentes générations des couches de persistance, service, etc.... 
 
-### 📁 Cas projet fournisseur 
+### 📁 Cas projet fournisseur (SpringBoot)
 
 Il est créé avec les options suivantes : 
 
@@ -372,6 +374,19 @@ Comme vu précédemment, la structure créée est donc la suivante :
 <img src="images/pcm-new-project-arbo-2.png" alt="Nouveau projet pacman" style="display: inline-block; margin-right: 30px; vertical-align: top; width: 200px;">
 <img src="images/pcm-new-project-arbo-3.png" alt="Nouveau projet pacman" style="display: inline-block; margin-right: 30px; vertical-align: top; width: 205px;">
 <img src="images/pcm-new-project-arbo-4.png" alt="Nouveau projet pacman" style="display: inline-block; vertical-align: top; width: 215px;">
+
+
+**Pacman** utilise Spring Boot comme framework applicatif, mais fait le choix de ne pas faire hériter les projets générés de "*spring-boot-starter-parent*". Ce choix permet de conserver la maîtrise de la configuration Maven au niveau du projet généré, plutôt que de déléguer cette responsabilité au POM parent du framework. La gestion des versions des dépendances, la configuration des plugins et les conventions de construction restent ainsi uniquement définies par Pacman. 
+
+Spring Boot demeure bien entendu au cœur de la pile technique générée ; c'est uniquement son POM parent qui n'est pas retenu comme socle de configuration Maven. Cette distinction permet à **Pacman** de maîtriser plus finement la manière dont Spring Boot est intégré au projet, sans subir automatiquement l'ensemble des choix Maven associés à son parent.
+
+Cette approche demande davantage de configuration dans le générateur, mais ce travail est réalisé une seule fois et pris en charge automatiquement lors de la génération. Il n'entraîne donc aucune charge supplémentaire pour le développeur qui utilise le projet généré.
+
+En contrepartie, le POM est plus explicite et plus lisible : les dépendances réellement utilisées, leurs versions et les configurations appliquées sont directement visibles, sans devoir rechercher les valeurs héritées d'un POM parent. Le projet conserve ainsi une configuration Maven maîtrisée et facilement identifiable.
+
+### Gestion des versions et indépendance vis-à-vis du parent Spring Boot
+
+Pacman fait volontairement le choix de **ne pas faire hériter le POM généré de `spring-boot-starter-parent`**. Même si cet héritage permet de déléguer à Spring Boot la gestion des versions et une partie de la configuration Maven, il introduirait une dépendance structurelle entre le projet généré et le parent d'un framework particulier. Pacman conserve ainsi la maîtrise de son propre POM : les versions des dépendances, les configurations des plugins et les règles de construction sont déclarées explicitement. Cette approche garantit une meilleure indépendance vis-à-vis de Spring Boot, évite de subir implicitement les choix de configuration de son parent et permet au générateur de faire évoluer ses conventions de construction sans être contraint par celles d'un framework. **Ce choix est volontaire : Pacman privilégie la maîtrise et la reproductibilité de la configuration générée plutôt que la délégation automatique à un parent externe.**
 
 ➤ Le projet "***demo***" comme précité n'a que pour seul et unique but de servir de projet parent pour l'ensemble des autres projets Maven. Il a donc uniquement un fichier *pom.xml* auquel se réfèrent tous les autres *pom.xml* des projets fils. Il s'agit ici d'une structure tout à fait classique pour un projet multi-modules Maven. Le fichier "pom.xml" ne demande pas d'explications particulières, il se contente juste de gérer les versions des différentes dépendances qui sont utilisées dans les autres modules. Il servira par ailleurs pour le packaging et le déploiement de l'application.
 
@@ -469,7 +484,7 @@ Un fichier ***[nom de l'application]-validation.log*** vide est créé par défa
 
 • ***[package racine].app.exceptions*** : contient les exceptions de la couche applicative. Si besoin d'exceptions supplémentaires, les positionner à ce niveau.
 
-• ***[package racine].app.storage.s3*** : contient l'ensemble des classes de haut niveau permettant la gestion des services de stockage pour des documents (contenu binaire, etc...) sous la norme S3.
+• ***[package racine].app.document.storage*** : contient l'ensemble des classes de haut niveau permettant la gestion des services de stockage pour des documents (contenu binaire, etc...) sous la norme S3.
 
 • ***[package racine].app.adapters.controllers*** : package racine pour l'ensemble des service REST, contient par défaut le service pour l'api de santé de l'application.
 
@@ -1047,6 +1062,113 @@ public CommandLineRunner initBucket(S3ClientFactory factory) {
 }
 ```
 
+#### Signature et horodatage
+
+Ces propriétés de configuration permettent de paramétrer l'ensemble du fonctionnement du framework, depuis les échanges avec les fournisseurs externes jusqu'aux contrôles de sécurité réalisés lors des opérations. Elles définissent notamment l'algorithme de calcul des empreintes cryptographiques, les fournisseurs et leurs points d'accès pour les services d'horodatage et de signature électronique, ainsi que les identifiants nécessaires à leur authentification. 
+
+Elles permettent également de régler les délais de connexion et de réponse, et d'activer ou de désactiver les différents niveaux de validation des signatures, la vérification de la révocation des certificats et la collecte des éléments de preuve nécessaires à leur conservation et à leur validation à long terme.
+
+```properties
+# Algorithme de calcul des empreintes cryptographiques.
+sign.hash-algorithm=SHA-256
+# Identifiant du fournisseur d'horodatage utilisé.
+sign.timestamp-provider=
+# Adresse du service d'horodatage.
+sign.timestamp-url=
+# Identifiant utilisé pour l'authentification auprès du fournisseur.
+sign.timestamp-username=
+# Mot de passe utilisé pour l'authentification auprès du fournisseur.
+sign.timestamp-password=
+# Identifiant du fournisseur de signature électronique utilisé.
+sign.signature-provider=
+# Adresse du service de signature électronique.
+sign.signature-url=
+# Identifiant utilisé pour l'authentification auprès du fournisseur.
+sign.signature-username=
+# Mot de passe utilisé pour l'authentification auprès du fournisseur.
+sign.signature-password=
+# Délai maximal d'établissement d'une connexion avec un fournisseur (en secondes).
+sign.connection-timeout=10
+# Délai maximal d'attente d'une réponse d'un fournisseur (en secondes).
+sign.read-timeout=60
+# Active la validation des signatures électroniques.
+sign.validation-enabled=true
+# Active la vérification des informations de révocation des certificats.
+sign.validation-revocation-enabled=true
+# Active la récupération des informations nécessaires à la validation à long terme.
+sign.validation-extended-enabled=true
+# Active la conservation des éléments de preuve des opérations de signature.
+sign.evidence-enabled=true
+# Source des informations cryptographiques (PKCS12 ou VAULT).
+sign.signature-key-source=PKCS12
+# Chemin du fichier contenant le certificat et la clé privée.
+sign.signature-keystore-location=
+# Type de magasin de clés utilisé.
+sign.signature-keystore-type=PKCS12
+# Mot de passe du magasin de clés.
+sign.signature-keystore-password=
+# Alias de la clé privée dans le magasin de clés.
+sign.signature-key-alias=
+# Mot de passe de la clé privée.
+sign.signature-key-password=
+# Mode de signature : LOCAL ou EXTERNAL
+sign.signature-provider=LOCAL
+```
+
+Le framework est conçu pour fonctionner avec différents fournisseurs de services d'horodatage (TSA – Time Stamping Authority) compatibles avec la norme RFC 3161. Plusieurs prestataires proposent ce type de service, notamment DigiCert, GlobalSign, Sectigo, SwissSign ou Universign. Le choix du fournisseur dépend des besoins de l'application, du niveau de garantie attendu et des modalités contractuelles. Son intégration ne nécessite pas de modification du framework : il suffit de renseigner les propriétés de configuration correspondantes, notamment l'identifiant du fournisseur, l'URL du service et, le cas échéant, les informations d'authentification.
+
+Pareillement, le framework peut être intégré avec différents fournisseurs de services de signature électronique, français ou internationaux. Parmi les solutions disponibles figurent notamment Universign, Youtrust (anciennement Yousign), Oodrive Sign, CertEurope, Namirial, DocuSign, Adobe Acrobat Sign et Signaturit. 
+
+Ces prestataires proposent des services de signature électronique accessibles notamment au travers d'API permettant leur intégration dans des applications métier. Le choix du fournisseur dépend des besoins fonctionnels, du niveau de signature requis (simple, avancé ou qualifié), des exigences réglementaires et des modalités d'intégration technique. Le framework permet ainsi de s'adapter au fournisseur retenu sans remettre en cause l'organisation générale des traitements métier.
+
+Algorithme cryptographique
+
+- "***sign.hash-algorithm***" : définit l'algorithme cryptographique utilisé pour calculer l'empreinte du document avant son horodatage (par exemple SHA-256).
+
+Fournisseur d'horodatage
+
+- "***sign.timestamp-provider***" : identifie le fournisseur de service d'horodatage utilisé.
+- "***sign.timestamp-url***" : définit l'adresse du service d'horodatage auquel le framework transmet ses demandes.
+- "***sign.timestamp-username***" : définit l'identifiant utilisé pour s'authentifier auprès du fournisseur d'horodatage, si nécessaire.
+- "***sign.timestamp-password***" : définit le mot de passe associé à cet identifiant.
+
+Fournisseur de signature électronique
+
+- "***sign.signature-provider***" : identifie le fournisseur de service de signature électronique utilisé.
+- "***sign.signature-url***" : définit l'adresse du service de signature électronique auquel le framework transmet ses demandes.
+- "***sign.signature-username***" : définit l'identifiant utilisé pour s'authentifier auprès du fournisseur de signature électronique, si nécessaire.
+- "***sign.signature-password***" : définit le mot de passe associé à cet identifiant.
+- "***sign.signature-provider***" : définit le mode utilisé pour le fournisseur de signature (local ou distant (fournisseur externe)).
+
+Délais de communication
+
+- "***sign.connection-timeout***" : définit le délai maximal, en secondes, accordé pour établir une connexion avec un fournisseur. Au-delà de ce délai, la tentative de connexion échoue.
+- "***sign.read-timeout***" : définit le délai maximal, en secondes, pendant lequel le framework attend une réponse du fournisseur après l'établissement de la connexion.
+
+Options de validation et de conservation des certificats
+
+- "***sign.validation-enabled***" : active la validation des signatures électroniques, notamment la vérification de leur intégrité et de leur authenticité.
+- "***sign.validation-revocation-enabled***" : active la vérification du statut de révocation des certificats utilisés, notamment au moyen des protocoles OCSP et des listes CRL.
+- "***sign.validation-extended-enabled***" : active la récupération des informations complémentaires nécessaires à la validation à long terme, notamment les certificats et les informations de révocation.
+- "***sign.evidence-enabled***" : active la conservation et la restitution des éléments de preuve collectés lors des opérations, afin de permettre leur exploitation ultérieure.
+
+Gestion des clés et des certificats de signature.
+
+- "***sign.signature-key-source*** : définit la source à utiliser pour récupérer les informations cryptographiques nécessaires à la signature. Les valeurs possibles sont : 
+"*PKCS12*" (les informations cryptographiques sont chargées depuis un fichier contenant le certificat et la clé privée du signataire) ou "*VAULT*" (les informations cryptographiques sont récupérées depuis un coffre-fort externe Vault). La valeur par défaut est "*PKCS12*".
+
+- "***sign.signature-keystore-location*** : définit l'emplacement du fichier contenant le magasin de clés lorsque la source PKCS12 est utilisée. Cette propriété peut désigner un chemin vers un fichier accessible par l'application. Le fichier doit contenir le certificat du signataire ainsi que sa clé privée. Cette propriété n'est pas utilisée lorsque la source cryptographique est VAULT.
+
+- "***sign.signature-keystore-type*** : définit le format du magasin de clés utilisé pour charger les informations cryptographiques. La valeur par défaut est PKCS12, correspondant au format standard PKCS #12, qui permet de regrouper dans un même fichier un certificat, sa clé privée et éventuellement les certificats complémentaires de sa chaîne de certification.
+
+- "***sign.signature-keystore-password*** : définit le mot de passe permettant d'ouvrir le magasin de clés PKCS12. Ce mot de passe protège l'accès au contenu du fichier et doit correspondre à celui utilisé lors de sa création.
+
+- "***sign.signature-key-alias*** : définit l'alias permettant d'identifier l'entrée contenant la clé privée à utiliser dans le magasin de clés. Un magasin PKCS12 pouvant contenir plusieurs entrées, cet alias permet de sélectionner explicitement le certificat et la clé privée correspondant au signataire.
+
+- "***sign.signature-key-password*** : définit le mot de passe permettant d'accéder à la clé privée associée à l'alias configuré. Selon le format du magasin de clés et sa configuration, ce mot de passe peut être identique à celui du magasin ("*signature-keystore-password*") ou être distinct.
+
+
+
 #### Librairie SSO du ministère
 
 ❗ De manière générale, se reporter aux différentes documentations internes du ministère sur l'utilisation et le paramétrage détaillé du mécanisme d'authentification par le biais de la librairie développée par le ministère des armées. Il est par ailleurs à noter que dans le cadre des générateurs **Pacman**, les différentes propriétés sont présentées sous la forme de fichier "*.properties*", car le format étant considéré comme plus lisible qu'un format "*.xml*" ou "*.yaml*". Cependant, à l'origine, ces propriétés sont sous format "*.yaml*" au niveau de la librairie. Il ne faut donc pas s'étonner de trouver ces informations sous ce format ("*.yaml*") au niveau de la documentation originelle (accessible uniquement pour les intervenants internes au ministère des armées).
@@ -1074,15 +1196,15 @@ server.auth.sso.realm = [Nom du realm défini sur SSO]
 ```
 Ici sont regroupées plusieurs propriétés qui sont en fait dispatchées dans différentes rubriques au niveau du fichier de configuration :
 
-- "**project.frontend.uri** : URL du frontend de l'application, utilisée pour les redirections après authentification réussie du SSO. Cette valeur doit être renseignée avec l'adresse publique d'accès au frontend. Si dans le cadre du développement d'un bakend, le développeur ne connait pas encore le frontend (ou plus simplement que le frontend n'est pas encore développé), mettre temporairement l'URL du backend.
+- "***project.frontend.uri*** : URL du frontend de l'application, utilisée pour les redirections après authentification réussie du SSO. Cette valeur doit être renseignée avec l'adresse publique d'accès au frontend. Si dans le cadre du développement d'un bakend, le développeur ne connait pas encore le frontend (ou plus simplement que le frontend n'est pas encore développé), mettre temporairement l'URL du backend.
 
-- "**project.context** : chemin de contexte de l'application backend. Cette propriété reprend automatiquement la valeur de "*server.servlet.context-path*".
+- "***project.context*** : chemin de contexte de l'application backend. Cette propriété reprend automatiquement la valeur de "*server.servlet.context-path*".
 
-- "**myco.sso.front-redirect-uri** : URL de redirection vers le frontend après une authentification SSO réussie. Par défaut, cette valeur est alignée sur "*project.frontend.uri*".
+- "***myco.sso.front-redirect-uri*** : URL de redirection vers le frontend après une authentification SSO réussie. Par défaut, cette valeur est alignée sur "*project.frontend.uri*".
 
-- "**myco.sso.endpoints.enabled** : active ou désactive l'exposition des endpoints SSO au sein de l'application. La valeur "*true*" permet d'activer les endpoints nécessaires au fonctionnement pour l'interrogation du SSO.
+- "***myco.sso.endpoints.enabled*** : active ou désactive l'exposition des endpoints SSO au sein de l'application. La valeur "*true*" permet d'activer les endpoints nécessaires au fonctionnement pour l'interrogation du SSO.
 
-- "**myco.sso.threads-mode** : mode de gestion des threads pour les traitements SSO.
+- "***myco.sso.threads-mode*** : mode de gestion des threads pour les traitements SSO.
 La valeur auto permet à l'application d'adapter automatiquement le mode de gestion des threads en fonction de l'environnement d'exécution.
 
 ```properties
@@ -1093,7 +1215,7 @@ myco.sso.endpoints.enabled=true
 myco.sso.threads-mode=auto
 ```
 
-Ici, hormis pour la propriété "**spring.security.oauth2.client.registration.keycloak.scope**", il n'y a rien à modifier ou à compléter. Il est juste à noter que l'url définie pour la propriété "**spring.security.oauth2.client.registration.keycloak.redirect-uri**" est une URL technique interne automatiquement captée et gérée par Spring Security. Par ailleurs, "*\{registrationId\}*" est l'identifiant **logique** du client OAuth2, en général (pseudo-norme) cet identifiant est paramétré avec le nom du serveur SSO (dans notre cas : "*myco.sso.registration-id=keycloak*" ).
+Ici, hormis pour la propriété "***spring.security.oauth2.client.registration.keycloak.scope***", il n'y a rien à modifier ou à compléter. Il est juste à noter que l'url définie pour la propriété "***spring.security.oauth2.client.registration.keycloak.redirect-uri***" est une URL technique interne automatiquement captée et gérée par Spring Security. Par ailleurs, "*\{registrationId\}*" est l'identifiant **logique** du client OAuth2, en général (pseudo-norme) cet identifiant est paramétré avec le nom du serveur SSO (dans notre cas : "*myco.sso.registration-id=keycloak*" ).
 
 ```properties
 spring.security.oauth2.client.registration.keycloak.client-id=${myco.sso.client-id}
@@ -1106,15 +1228,15 @@ spring.security.oauth2.client.registration.keycloak.redirect-uri=${server.auth.u
 ```
 Configuration du comportement des cookies de session de l'application. 
 
-La propriété "**server.servlet.session.cookie.same-site**" permet de contrôler le comportement des cookies de session lors de requêtes inter-domaines, dans le cadre de la protection contre les attaques de type CSRF (Cross-Site Request Forgery). Elle définit la politique SameSite du cookie, c'est-à-dire les conditions dans lesquelles le navigateur enverra le cookie vers le serveur. 
+La propriété "***server.servlet.session.cookie.same-site***" permet de contrôler le comportement des cookies de session lors de requêtes inter-domaines, dans le cadre de la protection contre les attaques de type CSRF (Cross-Site Request Forgery). Elle définit la politique SameSite du cookie, c'est-à-dire les conditions dans lesquelles le navigateur enverra le cookie vers le serveur. 
 
 Trois valeurs principales (officiellement supportées et fiables) sont possibles : 
 
-- "**strict**", qui empêche le cookie d'être envoyé dans toutes les requêtes cross-site, offrant la sécurité maximale mais pouvant bloquer certaines redirections ou intégrations tierces 
+- "***strict***", qui empêche le cookie d'être envoyé dans toutes les requêtes cross-site, offrant la sécurité maximale mais pouvant bloquer certaines redirections ou intégrations tierces 
 
-- "**lax**", qui autorise l'envoi du cookie pour les requêtes GET initiées depuis un autre site (comme les liens), tout en bloquant la plupart des requêtes cross-site sensibles
+- "***lax***", qui autorise l'envoi du cookie pour les requêtes GET initiées depuis un autre site (comme les liens), tout en bloquant la plupart des requêtes cross-site sensibles
 
-- "**none**", qui autorise le cookie dans toutes les requêtes cross-site, mais nécessite que Secure=true pour fonctionner sur HTTPS. Le choix de cette propriété permet donc d'équilibrer la sécurité des sessions et la compatibilité fonctionnelle de l'application avec des redirections ou des intégrations tierces.
+- "***none***", qui autorise le cookie dans toutes les requêtes cross-site, mais nécessite que Secure=true pour fonctionner sur HTTPS. Le choix de cette propriété permet donc d'équilibrer la sécurité des sessions et la compatibilité fonctionnelle de l'application avec des redirections ou des intégrations tierces.
 
 ```properties
 server.servlet.session.cookie.secure=false
@@ -5928,7 +6050,7 @@ return execution;
 
 #### Mise en place du stockage S3
 
-Lors de la création du projet, plusieurs classes de haut niveau sont automatiquement générées au niveau du package "***[package racine].app.storage.s3***" pour le projet "***[Nom de l'application]-server***". Il s'agit : 
+Lors de la création du projet, plusieurs classes de haut niveau sont automatiquement générées au niveau du package "***[package racine].app.document.storage***" pour le projet "***[Nom de l'application]-server***". Il s'agit : 
 
 - de la classe "***[Nom de l'application]S3Properties***" de récupération des paramètres dans le fichier "*application.properties*" pour le stockage S3. 
 - de la classe "***[Nom de l'application]S3Factory***" qui est une fabrique pour la construction et la mise à disposition de l'api (client S3) permettant de communiquer avec le serveur de stockage.
@@ -6390,7 +6512,7 @@ public String ajouteFichier(final String nomDocument, final InputStream document
         Map<String, String> metaDataMap = new ObjectMapper().readValue(documentMeta, 
             new TypeReference<Map<String, String>>() {});
             
-        DemoS3ContentRequest requestContent = DemoS3ContentRequest.builder()
+        DemoS3RequestContent requestContent = DemoS3RequestContent.builder()
              .withKey(nomDocument)
              .withBucket(propsStorage.getBucket())
              .withMetadata(metaDataMap)
@@ -6472,6 +6594,314 @@ Un bref shéma récapitulatif explique le fonctionnement de cette implémentatio
 <div align="center">
   <img src="images/pcm-soa-s3-impl.png" alt="Architecture S3" width="500">
 </div>
+
+#### Protocoles horodatage / signature
+
+L'horodatage électronique et la signature électronique reposent sur des mécanismes normalisés, mais ne disposent pas du même niveau de standardisation concernant les échanges avec les prestataires externes.
+
+L'horodatage s'appuie notamment sur la norme RFC 3161, qui définit précisément le format des requêtes, les modalités de communication avec une autorité d'horodatage (TSA) et le format des réponses. Il est donc possible de développer un mécanisme de communication générique, compatible avec les différents prestataires respectant ce protocole, sans connaître à l'avance leur implémentation particulière.
+
+La signature électronique repose notamment sur des formats normalisés tels que CMS/PKCS#7 (RFC 5652), qui définissent la structure des signatures et des données associées. En revanche, ces normes ne définissent pas d'API universelle pour solliciter un prestataire de signature. Chaque fournisseur dispose de ses propres modalités d'authentification, de transmission des documents, de gestion des signataires et de récupération des signatures.
+
+Le framework adopte donc deux approches complémentaires : un mécanisme générique de communication pour l'horodatage RFC 3161 et une architecture extensible pour la signature électronique, permettant aussi bien une signature locale qu'une intégration avec un prestataire externe au moyen d'un connecteur adapté.
+
+#### Mise en place de l'horodatage
+
+❗ Ce service est en version Alpha...
+
+**Pacman** fournit un service d'horodatage électronique permettant d'associer à un document une preuve cryptographique de son existence à une date donnée. Il s'appuie sur le standard RFC 3161 – Internet X.509 Public Key Infrastructure Time-Stamp Protocol (TSP) et sur une autorité d'horodatage externe, appelée TSA (Time Stamping Authority). C'est l'autorité TSA qui signe cryptographiquement le jeton d'horodatage contenant l'empreinte du document et la date certifiée.
+
+Le service permet notamment de :
+
+- Calculer l'empreinte cryptographique d'un document.
+- Demander un horodatage à une autorité TSA.
+- Récupérer et vérifier le jeton d'horodatage retourné.
+- Vérifier le certificat de l'autorité d'horodatage et sa chaîne de certification.
+- Contrôler, selon la configuration, l'état de révocation des certificats.
+- Collecter les certificats et les preuves cryptographiques associées.
+- Restituer ces éléments à l'application appelante pour leur conservation.
+
+Le framework est conçu comme un composant technique réutilisable. Par défaut, il ne prend pas en charge le stockage des documents ou des preuves, cette responsabilité appartient à l'application qui l'utilise (dans le cas de **Pacman** il s'agit du stockage de type S3).
+
+Le framework ne transmet pas le contenu du document à l'autorité d'horodatage. Il calcule d'abord une empreinte cryptographique du document. Cette empreinte est une représentation de taille fixe obtenue à partir du contenu du fichier au moyen d'un algorithme cryptographique, par exemple SHA-256.
+Une modification, même minime, du document entraîne normalement une empreinte différente.
+L'autorité TSA reçoit donc uniquement cette empreinte, et non le document original.
+
+Cela présente plusieurs avantages :
+
+- Le document reste sous le contrôle de l'application.
+- Son contenu n'est pas communiqué à l'autorité TSA.
+- La preuve produite est indépendante du format du document.
+- La vérification ultérieure peut être réalisée à partir du document original et du jeton conservé.
+
+Le protocole RFC 3161 définit les échanges entre un client et une autorité d'horodatage.
+Il repose principalement sur deux éléments.
+
+La demande d'horodatage (TimeStampReq) qui contient notamment :
+
+- L'algorithme utilisé pour calculer l'empreinte.
+- L'empreinte du document.
+- Un nonce permettant d'associer la réponse à la demande.
+- Une indication demandant l'inclusion du certificat du signataire du jeton.
+
+La réponse d'horodatage (TimeStampResp) qui contient le statut de la demande et, lorsqu'elle aboutit, un jeton d'horodatage signé (TimeStampToken).
+
+Ce jeton contient notamment :
+
+- L'empreinte du document.
+- L'algorithme de calcul de cette empreinte.
+- La date d'horodatage certifiée (genTime).
+- Le numéro de série du jeton.
+- L'identifiant de l'autorité d'horodatage.
+- La signature cryptographique de l'autorité TSA.
+- Les certificats collectés.
+- Les réponses OCSP collectées.
+- Les CRL collectées.
+
+Le jeton est encodé au format ASN.1 DER et repose sur CMS (Cryptographic Message Syntax).
+Par ailleurs, OCSP (Online Certificate Status Protocol) permet de vérifier en ligne si un certificat électronique est toujours valide ou s'il a été révoqué. Le service interroge un serveur OCSP qui retourne son état : valide, révoqué ou indéterminé.
+
+CRL (Certificate Revocation List) quant à lui, est une liste publiée par une autorité de certification qui recense les certificats qu'elle a révoqués avant leur date d'expiration. Le framework télécharge cette liste et vérifie si le certificat concerné y figure.
+
+Ces deux mécanismes sont complémentaires : OCSP permet une interrogation individuelle et CRL fournit une liste de révocations. Ils permettent de vérifier que les certificats utilisés pour l'horodatage étaient fiables à la date considérée.
+
+<div align="center">
+  <img src="images/pcm-soa-timestamp-impl.png" alt="Horodatage" width="800">
+</div>
+
+L'ensemble des classes générées sont situées dans du projet d'infrastructure au niveau du package "***[Package racine].app.document.signature***".
+
+Le point d'entrée principal est la classe "***[Nom de l'application]TimestampService***" qui expose une méthode publique unique "***timestamp(final byte[] document)***". Cette méthode reçoit le contenu binaire du document et retourne un objet de type "***[Nom de l'application]TimestampResult***".
+
+Le fonctionnement général est le suivant :
+
+- Vérification du document fourni.
+- Calcul de son empreinte cryptographique.
+- Construction de la demande RFC 3161.
+- Transmission de la demande à l'autorité TSA.
+- Réception et analyse de la réponse.
+- Vérification du jeton d'horodatage.
+- Validation éventuelle de la chaîne de certificats.
+- Contrôle éventuel de révocation et collecte des preuves.
+
+Le service est injecté directement dans le composant métier qui prend en charge les documents. Il n'est pas nécessaire de créer un service intermédiaire uniquement pour appeler l'horodatage.
+
+Par exemple, lors du téléversement d'un document :
+
+- L'utilisateur sélectionne un fichier.
+- L'application reçoit son contenu.
+- L'application appelle "***[Nom de l'application]TimestampService.timestamp(document)***.
+- Le framework réalise l'horodatage.
+- L'application récupère CcTimestampResult.
+- L'application stocke le document et les éléments d'horodatage.
+
+Pour que le service puisse horodater un document il suffit simplement d'ajouter la métadonnée "*STORAGE_TIMESTAMP*" au niveau de l'opération. Ainsi, si on reprend l'opération d'enregistrement d'un document préalablement modélisée pour le stockage S3, la génération devient  : 
+
+```java
+public String ajouteFichier(final String nomDocument, final InputStream document, 
+    final String documentType, final String documentMeta) {
+
+    // Start of user code acccf885e0e2a6ffd526ce98edbf7089
+    try {
+    
+        DemoTimestampResult timestampResult = this.timestampService.timestamp(document.readAllBytes());
+    
+        Map<String, String> metaDataMap = new ObjectMapper().readValue(documentMeta, 
+            new TypeReference<Map<String, String>>() {});
+            
+        DemoS3RequestContent requestContent = DemoS3RequestContent.builder()
+             .withKey(nomDocument)
+             .withBucket(propsStorage.getBucket())
+             .withMetadata(metaDataMap)
+             .withContentType(documentType)
+             .withContent(document)
+             .build();
+             
+         clientStorage.upload(requestContent);
+         
+        DemoS3RequestContent tokenContent = DemoS3RequestContent.builder()
+              .withKey(nomDocument + ".tsr")
+              .withBucket(propsStorage.getBucket())
+              .withContent(new ByteArrayInputStream(timestampResult.getToken()))
+              .build();
+              
+        clientStorage.upload(tokenContent);
+         
+        for (int i = 0; i < timestampResult.getCertificates().size(); i++) {
+              DemoS3RequestContent certificatesContent = DemoS3RequestContent.builder()
+                 .withKey(nomDocument + ".certificates/" + i + ".cer")
+                 .withBucket(propsStorage.getBucket())
+                 .withContent(new ByteArrayInputStream(timestampResult.getCertificates().get(i)))
+                 .build();
+                 
+               clientStorage.upload(certificatesContent);
+        }
+         
+        for (int i = 0; i < timestampResult.getOcspResponses().size(); i++) {
+              DemoS3RequestContent ocspContent = DemoS3RequestContent.builder()
+                 .withKey(nomDocument + ".ocsp/" + i + ".der")
+                 .withBucket(propsStorage.getBucket())
+                 .withContent(new ByteArrayInputStream(timestampResult.getOcspResponses().get(i)))
+                 .build();
+                 
+              clientStorage.upload(ocspContent);
+        }
+        
+        for (int i = 0; i < timestampResult.getCrls().size(); i++) {
+              DemoS3RequestContent crlsContent = DemoS3RequestContent.builder()
+                 .withKey(nomDocument + ".crls/" + i + ".cer")
+                 .withBucket(propsStorage.getBucket())
+                 .withContent(new ByteArrayInputStream(timestampResult.getCrls().get(i)))
+                 .build();
+                 
+              clientStorage.upload(crlsContent);
+        }
+         return null;
+    } catch (Exception exception) {
+         throw new RuntimeException( "Erreur dans l'execution de l'opération 'ajouteFichier' : " 
+            + exception.getMessage());
+    }
+    // End of user code
+}
+```
+
+❗ Il est à noter que l'utilisation de l'horodatage entraine automatiquement la génération de l'annotation "*@Transactionnal*" au niveau de l'opération.
+
+❗ Dans le cadre d'une opération d'horodatage, deux éléments doivent obligatoirement être conservés : le document original, qui permettra de vérifier ultérieurement la correspondance avec l'empreinte horodatée, et le jeton d'horodatage RFC 3161, qui constitue la preuve de la date certifiée par l'autorité TSA. Les autres éléments constituent des sauvegardes complémentaires optionnelles, à savoir : les certificats utilisés lors de la validation, les réponses OCSP et les listes de révocation CRL.
+
+Leur conservation est toutefois fortement recommandée, notamment pour permettre une vérification ultérieure et préserver les éléments nécessaires à la validation à long terme, même si les services de certification ne sont plus accessibles.
+
+La récupération des éléments archivés s'effectue directement à partir de leur nom dans le stockage MinIO. Il suffit de connaître la clé utilisée lors de leur enregistrement pour les retrouver. Par exemple, pour récupérer le jeton d'horodatage associé à un document identifié par "*document*", il suffit d'utiliser la clé "*document*" + "*.tsr*". Le même principe s'applique aux certificats et aux preuves complémentaires, en utilisant les suffixes définis lors de leur sauvegarde.
+
+Il suffit donc de modéliser les services applicatifs nécessaires à la consultation de ces éléments, en leur fournissant les clés correspondantes pour effectuer leur récupération depuis le serveur S3.
+
+#### Mise en place des signatures
+
+❗ Ce service est en version Alpha...
+
+Le framework propose un mécanisme de signature électronique des documents, entièrement réalisé côté serveur.
+
+❗ Il s'agit ici d'un générateur de type "*backend*", le choix retenu est donc de réaliser les opérations de signature électronique directement côté serveur, au moyen d'un service dédié et d'un fournisseur de signature configurable. Les informations cryptographiques nécessaires à la signature sont mises à disposition du backend, soit au moyen d'un magasin de clés au format PKCS12, soit depuis un coffre-fort externe tel que Vault. Cette approche présente l'avantage de centraliser les traitements cryptographiques, de simplifier l'intégration dans les applications métier et de ne pas imposer le développement d'une interface de signature spécifique. Elle permet également d'automatiser les opérations de signature et de maîtriser leur configuration au niveau de l'application.
+
+L'autre approche consisterait à proposer un parcours de signature directement à l'utilisateur depuis une interface graphique. Si elle répond à des besoins différents, cette solution implique une complexité supplémentaire importante : développement ou intégration d'une interface de consultation et de validation des documents, gestion de l'identité des signataires, authentification renforcée, recueil explicite de leur consentement, gestion des parcours de signature et des éventuelles signatures multiples, ainsi que suivi des opérations et traitement des retours du prestataire. Elle nécessite également de prendre en compte les exigences réglementaires propres au niveau de signature recherché, notamment pour les signatures avancées ou qualifiées.
+
+Le choix d'une signature côté serveur constitue donc une première approche volontairement centralisée et maîtrisée, adaptée aux besoins de signature automatisée et aux traitements métier du framework. Il ne vise pas à remplacer les parcours de signature personnelle nécessitant l'intervention explicite d'un utilisateur, qui doivent faire l'objet d'une intégration spécifique si les besoins fonctionnels du projet le justifient.
+
+❗ Lorsqu'un utilisateur souhaite signer un document, l'application doit transmettre au service de signature l'identité de l'utilisateur authentifié (nom, prénom et, si nécessaire, identifiant unique). Cette identité doit impérativement être récupérée côté serveur à partir du contexte d'authentification de l'utilisateur (session, jeton JWT, etc.) et ne doit jamais être considérée comme fiable lorsqu'elle est simplement transmise par le navigateur. 
+
+Dans le cas d'un prestataire externe, ces informations sont communiquées au prestataire afin qu'il puisse établir le lien entre l'utilisateur, son processus d'authentification et le certificat électronique utilisé pour produire la signature. Le prestataire peut notamment mettre en œuvre une authentification complémentaire pour confirmer l'identité du signataire avant d'autoriser la signature. Ainsi, le document signé peut être associé à une identité vérifiée et non simplement au compte utilisateur ayant déclenché l'opération.
+
+La solution proposée permet donc de faire signer des documents en local ou par un prestataire de signature externe et de vérifier la validité des signatures produites.
+
+La signature électronique repose sur des mécanismes cryptographiques utilisant des certificats numériques. Elle permet notamment de garantir :
+
+- L'authenticité : identifier le signataire à partir de son certificat.
+- L'intégrité : vérifier que le document n'a pas été modifié après sa signature.
+- La traçabilité : conserver les éléments cryptographiques nécessaires à la vérification ultérieure de la signature.
+
+Le mécanisme est conçu pour être exploité depuis les traitements métier de l'application. Il suffit de faire appel au service de signature pour transmettre le document à signer et récupérer le document signé.
+
+La conservation du document signé reste indépendante du mécanisme cryptographique. Elle peut être réalisée au moyen des services de stockage de l'application, notamment sur un stockage compatible S3 tel que MinIO. Cela permet de conserver le document original, le document signé et, si nécessaire, les preuves complémentaires associées à la signature.
+
+La production de la signature est déléguée à un prestataire spécialisé. Le framework assure quant à lui l'intégration avec ce prestataire et la validation du résultat obtenu. Le framework est conçu comme un composant technique réutilisable. Par défaut, il ne prend pas en charge le stockage des documents ou des preuves, cette responsabilité appartient à l'application qui l'utilise (dans le cas de **Pacman** il s'agit du stockage de type S3).
+
+<div align="center">
+  <img src="images/pcm-soa-signature-impl.png" alt="Signature" width="800">
+</div>
+
+L'ensemble des classes générées sont situées dans du projet d'infrastructure au niveau du package "***[Package racine].app.document.signature***".
+
+Le point d'entrée principal est la classe "***[Nom de l'application]SignatureService***" qui expose une méthode publique unique "***sign(final byte[] document)***". Cette méthode reçoit le contenu binaire du document et retourne un objet de type "***[Nom de l'application]SignatureResult***". Cette organisation sépare les opérations cryptographiques, les échanges avec le prestataire et les contrôles de confiance associés aux certificats.
+
+La signature est réalisée soit en local, soit par un prestataire externe configuré dans l'application. Le framework permet de basculer simplement d'une implémentation locale vers un prestataire externe de signature électronique, sans modifier le code métier ni le service de signature. Ce changement s'effectue exclusivement à partir du paramètre de configuration "*sign.signature-provider*", défini dans le fichier "*application.properties*".
+
+Par défaut, le framework utilise l'implémentation locale :
+
+```properties
+# Prestataire de signature : LOCAL ou EXTERNAL
+sign.signature-provider=LOCAL
+```
+
+Pour utiliser un prestataire externe, il suffit de modifier cette propriété
+
+```properties
+# Prestataire de signature : LOCAL ou EXTERNAL
+sign.signature-provider=EXTERNAL
+```
+
+Au démarrage de l'application, Spring sélectionne automatiquement l'implémentation correspondante de l'interface "***[Nom de l'application]SignatureProvider***" grâce aux annotations "*@ConditionalOnProperty*".
+
+L'implémentation locale assure directement la production de la signature CMS, tandis que l'implémentation externe délègue cette opération au service du prestataire, au moyen de son API ou de son protocole d'intégration spécifique.
+
+Dans les deux cas, le fonctionnement du service de signature reste identique : il récupère le résultat de la signature et assure ensuite sa validation au moyen du service commun de validation. Ainsi, le recours à un prestataire externe ne nécessite aucune modification de l'application métier : seul le paramétrage et l'implémentation de l'interface d'intégration avec le prestataire sont nécessaires.
+
+❗ Dans le cas d'une implémentation externe, le code spécifique au prestataire doit être développé dans les balises de type "*user code*" prévues à cet effet au niveau du code généré. Ces zones permettent d'intégrer librement les mécanismes de communication, d'authentification et d'échange avec le prestataire, sans risquer de perdre les développements lors d'une nouvelle génération du projet.
+
+Dans le cas d'un prestataire externe par exemple : 
+
+- Le service "***[Nom de l'application]SignatureService***" transmet le document à signer au composant (implémentation par défaut) "***[Nom de l'application][External]SignatureProvider***", qui assure la communication avec le prestataire.
+
+- Le prestataire retourne un document signé au format CMS (Cryptographic Message Syntax). Ce format standard permet de transporter la signature cryptographique ainsi que les certificats nécessaires à son identification et à sa vérification.
+
+- Le document signé est ensuite retourné à l'application pour être exploité ou conservé.
+
+Le processus de signature comprend donc les étapes suivantes :
+
+- Réception du document à signer.
+- Vérification de la présence et de la validité du document.
+- Transmission du document au prestataire de signature.
+- Récupération du document signé au format CMS.
+- Validation cryptographique de la signature lorsque cette fonctionnalité est activée.
+- Retour du document signé à l'application.
+
+Pour que le service puisse signer un document il suffit simplement d'ajouter la métadonnée "*STORAGE_SIGNATURE*" au niveau de l'opération. Ainsi, si on reprend l'opération d'enregistrement d'un document préalablement modélisée pour le stockage S3, la génération devient : 
+
+```java
+public String ajouteFichier(final String nomDocument, final InputStream document, 
+    final String documentType, final String documentMeta) {
+
+    // Start of user code acccf885e0e2a6ffd526ce98edbf7089
+    try {
+        DemoS3RequestContent requestContent = DemoS3RequestContent.builder()
+          .withKey(nomDocument)
+          .withBucket(propsStorage.getBucket())
+          .withMetadata(metaDataMap)
+          .withContentType(documentType)
+          .withContent(document)
+          .build();
+
+        clientStorage.upload(requestContent);
+
+        final byte[] documentBytes = document.readAllBytes();
+        final byte[] signature = this.signatureService.sign(documentBytes);
+
+        DemoS3RequestContent signatureContent = DemoS3RequestContent.builder()
+          .withKey(nomDocument + ".p7s")
+          .withBucket(propsStorage.getBucket())
+          .withContentType("application/pkcs7-signature")
+          .withContent(new ByteArrayInputStream(signature))
+          .build();
+
+        clientStorage.upload(signatureContent);
+        return null;
+    } catch (Exception exception) {
+        throw new RuntimeException( "Erreur dans l'execution de l'opération 'ajouteFichier' : " 
+        + exception.getMessage());
+    }
+    // End of user code
+}
+```
+
+Une fois la signature obtenue, le document original et sa signature sont enregistrés séparément dans le stockage S3 (MinIO). Le document original est conservé sans modification, tandis que le fichier contenant la signature électronique est enregistré sous le même nom, avec l'extension .p7s.
+
+Par exemple, pour un document nommé monDocument.pdf, les deux fichiers conservés sont :
+
+- "*monDocument.pdf*" : le document original.
+- "*monDocument.pdf.p7s*" : le fichier contenant la signature électronique au format CMS.
+
+Cette séparation permet de conserver le document dans son format d'origine et de disposer indépendamment de sa signature électronique. Les deux fichiers peuvent ainsi être récupérés ultérieurement pour effectuer une vérification de la signature.
+
+**Remarque** : la signature CMS produite dans ce fonctionnement est détachée du document original. Elle ne modifie donc pas le contenu du document et doit être conservée avec celui-ci pour permettre sa vérification ultérieure.
 
 #### Mise en place de Stomp (Push)
 
@@ -7702,6 +8132,8 @@ Il est maintenant possible d'importer les ressources (voir le fichier *index.ts*
 
 • **La création ou la construction de mon projet Maven échoue avec des erreurs de téléchargement de dépendances ou de lecture de POM** : Avant toute création de projet, vérifier qu'aucun antivirus, pare-feu ou logiciel de sécurité (notamment ceux effectuant une inspection SSL/HTTPS) ne bloque l'accès aux dépôts Maven, aux certificats ou aux connexions réseau nécessaires au téléchargement des dépendances. Ces outils peuvent intercepter les communications HTTPS et provoquer des erreurs de résolution de dépendances ou de certificats. Le cas échéant, désactiver temporairement ces protections ou configurez-les correctement (ajout des certificats requis, exclusions réseau) avant de relancer la création ou la construction du projet.
 
+• ***La création de mon projet Maven (suite à la validation du formulaire) se termine avec des erreurs au niveau des classes java** : Dans de très rares cas, il est possible de rencontrer cette problématique. Par souci de simplicité, **Pacman** intègre dans les classes générées le maximum d'imports susceptibles d'être nécessaires, sans effectuer de distinction systématique entre les différentes options de création sélectionnées. Le mécanisme s'appuie sur les fonctionnalités d'Eclipse, qui effectue normalement automatiquement le nettoyage des imports inutilisés. Dans de rares cas, ce nettoyage automatique ne s'effectue pas correctement et certains imports inutilisés peuvent subsister dans les classes générées. Ces imports résiduels n'ont aucune incidence sur le fonctionnement du code. Il suffit alors de sélectionner la classe concernée et d'utiliser le raccourci Ctrl + Maj + O (Organize Imports) pour supprimer les imports inutilisés et réorganiser automatiquement les déclarations nécessaires.
+
 • **Quand  je lance les tests unitaires de persistance, j'ai des erreurs au niveau de la base de données** : Le script d'initialisation des données pour le lancement des tests est entre balises de type "*user code*". Avant de lancer les tests, toujours bien vérifier que l'initialisation des tables est bien en adéquation avec la dernière génération. Si vous relancez la génération des scripts SQL, il faut : soit supprimer le précedent script d'initialisation, soit l'adapter en recopiant les données générées au niveau des balises "*user code*". 
 
 • **Quand je relance une génération j'ai des erreurs au niveau de mes classes à cause de données manquantes dans les imports** : ceci est une problématique liée plus précisément à des modifications de modélisation suite à générations antérieures. 
@@ -7804,6 +8236,8 @@ Une solution est actuellement à l'étude afin de fiabiliser les conditions d'af
 | STORAGE_IMMUTABLE | NON | Le document n'est pas modifiable | SERVICE |
 | STORAGE_RETENTION_DURATION | NON | Assigne la durée de rétention du document | SERVICE |
 | STORAGE_RETENTION | OUI | Assigne le type de rétention du document | SERVICE |
+| STORAGE_TIMESTAMP | NON | Le document doit être horodaté avant enregistrement | OPERATION |
+| STORAGE_SIGNATURE | NON | Le document doit être signé avant enregistrement | OPERATION |
 | CUSTOM | NON | Assigne le service pour du code libre | SERVICE |
 | BATCH_READ | NON | L'opération lit en base de données | OPERATION |
 | BATCH_WRITE | NON | L'opération écrit en base de données | OPERATION |

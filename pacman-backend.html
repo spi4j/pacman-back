@@ -129,6 +129,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li>16/10/2026 : Ajouts : Complétion tests karaté au niveau du domaine.</li>
 <li>23/11/2026 : Modifications : Gestion des références et peuplement de la base de données.</li>
 <li>26/11/2026 : Ajouts : Mise en place de Stomp (Push).</li>
+<li>18/12/2026 : Ajouts : Mise en place de l'horodatage.</li>
+<li>31/12/2026 : Ajouts : Mise en place des signatures.</li>
 </ul>
 <hr/>
 <h2 id="introduction">🚀 Introduction</h2>
@@ -493,7 +495,7 @@ Il s'agit des vues suivantes : </p>
 <p>• <strong><em>[package racine]</em></strong> : contient la classe principale de démarrage pour l'application <strong><em>[nom de l'application]Bootsrap.java</em></strong></p>
 <p>•️ <strong><em>[package racine].app</em></strong> : package racine pour la couche applicative, contient (principalement) par défaut les classes de haut niveau pour le bon fonctionnement des services REST. Il s'agit des classes pour la gestion centralisée des exceptions et de la configuration de la sécurité. Par ailleurs, ce package contient une classe utilitaire pour la récupération du contexte de l'application, cette classe n'est à utiliser que dans le cadre de la modélisation de traitements asynchrones (batchs) appelés par un (ou plusieurs) service(s) REST. De même une classe spécifique pour le stockage de l'état d'avancement des différents traitements asynchrones est aussi créée par défaut.</p>
 <p>• <strong><em>[package racine].app.exceptions</em></strong> : contient les exceptions de la couche applicative. Si besoin d'exceptions supplémentaires, les positionner à ce niveau.</p>
-<p>• <strong><em>[package racine].app.storage.s3</em></strong> : contient l'ensemble des classes de haut niveau permettant la gestion des services de stockage pour des documents (contenu binaire, etc...) sous la norme S3.</p>
+<p>• <strong><em>[package racine].app.document.storage</em></strong> : contient l'ensemble des classes de haut niveau permettant la gestion des services de stockage pour des documents (contenu binaire, etc...) sous la norme S3.</p>
 <p>• <strong><em>[package racine].app.adapters.controllers</em></strong> : package racine pour l'ensemble des service REST, contient par défaut le service pour l'api de santé de l'application.</p>
 <p>• <strong><em>[package racine].infra</em></strong> : package racine pour la couche de persistance, contient par défaut les classes de haut niveau pour la gestion du transactionnel au niveau de la couche de persistance.</p>
 <p>• <strong><em>/src/main/resources</em></strong> : contient le fichier de configuration SpringBoot pour l'application.</p>
@@ -939,6 +941,110 @@ Il s'agit des vues suivantes : </p>
 <span class="w">   </span><span class="p">};</span>
 <span class="p">}</span>
 </code></pre></div>
+<h4 id="signature-et-horodatage">Signature et horodatage</h4>
+<p>Ces propriétés de configuration permettent de paramétrer l'ensemble du fonctionnement du framework, depuis les échanges avec les fournisseurs externes jusqu'aux contrôles de sécurité réalisés lors des opérations. Elles définissent notamment l'algorithme de calcul des empreintes cryptographiques, les fournisseurs et leurs points d'accès pour les services d'horodatage et de signature électronique, ainsi que les identifiants nécessaires à leur authentification. </p>
+<p>Elles permettent également de régler les délais de connexion et de réponse, et d'activer ou de désactiver les différents niveaux de validation des signatures, la vérification de la révocation des certificats et la collecte des éléments de preuve nécessaires à leur conservation et à leur validation à long terme.</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Algorithme de calcul des empreintes cryptographiques.</span>
+<span class="na">sign.hash-algorithm</span><span class="o">=</span><span class="s">SHA-256</span>
+<span class="c1"># Identifiant du fournisseur d'horodatage utilisé.</span>
+<span class="na">sign.timestamp-provider</span><span class="o">=</span>
+<span class="c1"># Adresse du service d'horodatage.</span>
+<span class="na">sign.timestamp-url</span><span class="o">=</span>
+<span class="c1"># Identifiant utilisé pour l'authentification auprès du fournisseur.</span>
+<span class="na">sign.timestamp-username</span><span class="o">=</span>
+<span class="c1"># Mot de passe utilisé pour l'authentification auprès du fournisseur.</span>
+<span class="na">sign.timestamp-password</span><span class="o">=</span>
+<span class="c1"># Identifiant du fournisseur de signature électronique utilisé.</span>
+<span class="na">sign.signature-provider</span><span class="o">=</span>
+<span class="c1"># Adresse du service de signature électronique.</span>
+<span class="na">sign.signature-url</span><span class="o">=</span>
+<span class="c1"># Identifiant utilisé pour l'authentification auprès du fournisseur.</span>
+<span class="na">sign.signature-username</span><span class="o">=</span>
+<span class="c1"># Mot de passe utilisé pour l'authentification auprès du fournisseur.</span>
+<span class="na">sign.signature-password</span><span class="o">=</span>
+<span class="c1"># Délai maximal d'établissement d'une connexion avec un fournisseur (en secondes).</span>
+<span class="na">sign.connection-timeout</span><span class="o">=</span><span class="s">10</span>
+<span class="c1"># Délai maximal d'attente d'une réponse d'un fournisseur (en secondes).</span>
+<span class="na">sign.read-timeout</span><span class="o">=</span><span class="s">60</span>
+<span class="c1"># Active la validation des signatures électroniques.</span>
+<span class="na">sign.validation-enabled</span><span class="o">=</span><span class="s">true</span>
+<span class="c1"># Active la vérification des informations de révocation des certificats.</span>
+<span class="na">sign.validation-revocation-enabled</span><span class="o">=</span><span class="s">true</span>
+<span class="c1"># Active la récupération des informations nécessaires à la validation à long terme.</span>
+<span class="na">sign.validation-extended-enabled</span><span class="o">=</span><span class="s">true</span>
+<span class="c1"># Active la conservation des éléments de preuve des opérations de signature.</span>
+<span class="na">sign.evidence-enabled</span><span class="o">=</span><span class="s">true</span>
+<span class="c1"># Source des informations cryptographiques (PKCS12 ou VAULT).</span>
+<span class="na">sign.signature-key-source</span><span class="o">=</span><span class="s">PKCS12</span>
+<span class="c1"># Chemin du fichier contenant le certificat et la clé privée.</span>
+<span class="na">sign.signature-keystore-location</span><span class="o">=</span>
+<span class="c1"># Type de magasin de clés utilisé.</span>
+<span class="na">sign.signature-keystore-type</span><span class="o">=</span><span class="s">PKCS12</span>
+<span class="c1"># Mot de passe du magasin de clés.</span>
+<span class="na">sign.signature-keystore-password</span><span class="o">=</span>
+<span class="c1"># Alias de la clé privée dans le magasin de clés.</span>
+<span class="na">sign.signature-key-alias</span><span class="o">=</span>
+<span class="c1"># Mot de passe de la clé privée.</span>
+<span class="na">sign.signature-key-password</span><span class="o">=</span>
+<span class="c1"># Mode de signature : LOCAL ou EXTERNAL</span>
+<span class="na">sign.signature-provider</span><span class="o">=</span><span class="s">LOCAL</span>
+</code></pre></div>
+<p>Le framework est conçu pour fonctionner avec différents fournisseurs de services d'horodatage (TSA – Time Stamping Authority) compatibles avec la norme RFC 3161. Plusieurs prestataires proposent ce type de service, notamment DigiCert, GlobalSign, Sectigo, SwissSign ou Universign. Le choix du fournisseur dépend des besoins de l'application, du niveau de garantie attendu et des modalités contractuelles. Son intégration ne nécessite pas de modification du framework : il suffit de renseigner les propriétés de configuration correspondantes, notamment l'identifiant du fournisseur, l'URL du service et, le cas échéant, les informations d'authentification.</p>
+<p>Pareillement, le framework peut être intégré avec différents fournisseurs de services de signature électronique, français ou internationaux. Parmi les solutions disponibles figurent notamment Universign, Youtrust (anciennement Yousign), Oodrive Sign, CertEurope, Namirial, DocuSign, Adobe Acrobat Sign et Signaturit. </p>
+<p>Ces prestataires proposent des services de signature électronique accessibles notamment au travers d'API permettant leur intégration dans des applications métier. Le choix du fournisseur dépend des besoins fonctionnels, du niveau de signature requis (simple, avancé ou qualifié), des exigences réglementaires et des modalités d'intégration technique. Le framework permet ainsi de s'adapter au fournisseur retenu sans remettre en cause l'organisation générale des traitements métier.</p>
+<p>Algorithme cryptographique</p>
+<ul>
+<li>"<strong><em>sign.hash-algorithm</em></strong>" : définit l'algorithme cryptographique utilisé pour calculer l'empreinte du document avant son horodatage (par exemple SHA-256).</li>
+</ul>
+<p>Fournisseur d'horodatage</p>
+<ul>
+<li>"<strong><em>sign.timestamp-provider</em></strong>" : identifie le fournisseur de service d'horodatage utilisé.</li>
+<li>"<strong><em>sign.timestamp-url</em></strong>" : définit l'adresse du service d'horodatage auquel le framework transmet ses demandes.</li>
+<li>"<strong><em>sign.timestamp-username</em></strong>" : définit l'identifiant utilisé pour s'authentifier auprès du fournisseur d'horodatage, si nécessaire.</li>
+<li>"<strong><em>sign.timestamp-password</em></strong>" : définit le mot de passe associé à cet identifiant.</li>
+</ul>
+<p>Fournisseur de signature électronique</p>
+<ul>
+<li>"<strong><em>sign.signature-provider</em></strong>" : identifie le fournisseur de service de signature électronique utilisé.</li>
+<li>"<strong><em>sign.signature-url</em></strong>" : définit l'adresse du service de signature électronique auquel le framework transmet ses demandes.</li>
+<li>"<strong><em>sign.signature-username</em></strong>" : définit l'identifiant utilisé pour s'authentifier auprès du fournisseur de signature électronique, si nécessaire.</li>
+<li>"<strong><em>sign.signature-password</em></strong>" : définit le mot de passe associé à cet identifiant.</li>
+<li>"<strong><em>sign.signature-provider</em></strong>" : définit le mode utilisé pour le fournisseur de signature (local ou distant (fournisseur externe)).</li>
+</ul>
+<p>Délais de communication</p>
+<ul>
+<li>"<strong><em>sign.connection-timeout</em></strong>" : définit le délai maximal, en secondes, accordé pour établir une connexion avec un fournisseur. Au-delà de ce délai, la tentative de connexion échoue.</li>
+<li>"<strong><em>sign.read-timeout</em></strong>" : définit le délai maximal, en secondes, pendant lequel le framework attend une réponse du fournisseur après l'établissement de la connexion.</li>
+</ul>
+<p>Options de validation et de conservation des certificats</p>
+<ul>
+<li>"<strong><em>sign.validation-enabled</em></strong>" : active la validation des signatures électroniques, notamment la vérification de leur intégrité et de leur authenticité.</li>
+<li>"<strong><em>sign.validation-revocation-enabled</em></strong>" : active la vérification du statut de révocation des certificats utilisés, notamment au moyen des protocoles OCSP et des listes CRL.</li>
+<li>"<strong><em>sign.validation-extended-enabled</em></strong>" : active la récupération des informations complémentaires nécessaires à la validation à long terme, notamment les certificats et les informations de révocation.</li>
+<li>"<strong><em>sign.evidence-enabled</em></strong>" : active la conservation et la restitution des éléments de preuve collectés lors des opérations, afin de permettre leur exploitation ultérieure.</li>
+</ul>
+<p>Gestion des clés et des certificats de signature.</p>
+<ul>
+<li>
+<p>"<strong><em>sign.signature-key-source</em></strong> : définit la source à utiliser pour récupérer les informations cryptographiques nécessaires à la signature. Les valeurs possibles sont : 
+"<em>PKCS12</em>" (les informations cryptographiques sont chargées depuis un fichier contenant le certificat et la clé privée du signataire) ou "<em>VAULT</em>" (les informations cryptographiques sont récupérées depuis un coffre-fort externe Vault). La valeur par défaut est "<em>PKCS12</em>".</p>
+</li>
+<li>
+<p>"<strong><em>sign.signature-keystore-location</em></strong> : définit l'emplacement du fichier contenant le magasin de clés lorsque la source PKCS12 est utilisée. Cette propriété peut désigner un chemin vers un fichier accessible par l'application. Le fichier doit contenir le certificat du signataire ainsi que sa clé privée. Cette propriété n'est pas utilisée lorsque la source cryptographique est VAULT.</p>
+</li>
+<li>
+<p>"<strong><em>sign.signature-keystore-type</em></strong> : définit le format du magasin de clés utilisé pour charger les informations cryptographiques. La valeur par défaut est PKCS12, correspondant au format standard PKCS #12, qui permet de regrouper dans un même fichier un certificat, sa clé privée et éventuellement les certificats complémentaires de sa chaîne de certification.</p>
+</li>
+<li>
+<p>"<strong><em>sign.signature-keystore-password</em></strong> : définit le mot de passe permettant d'ouvrir le magasin de clés PKCS12. Ce mot de passe protège l'accès au contenu du fichier et doit correspondre à celui utilisé lors de sa création.</p>
+</li>
+<li>
+<p>"<strong><em>sign.signature-key-alias</em></strong> : définit l'alias permettant d'identifier l'entrée contenant la clé privée à utiliser dans le magasin de clés. Un magasin PKCS12 pouvant contenir plusieurs entrées, cet alias permet de sélectionner explicitement le certificat et la clé privée correspondant au signataire.</p>
+</li>
+<li>
+<p>"<strong><em>sign.signature-key-password</em></strong> : définit le mot de passe permettant d'accéder à la clé privée associée à l'alias configuré. Selon le format du magasin de clés et sa configuration, ce mot de passe peut être identique à celui du magasin ("<em>signature-keystore-password</em>") ou être distinct.</p>
+</li>
+</ul>
 <h4 id="librairie-sso-du-ministere">Librairie SSO du ministère</h4>
 <p>❗ De manière générale, se reporter aux différentes documentations internes du ministère sur l'utilisation et le paramétrage détaillé du mécanisme d'authentification par le biais de la librairie développée par le ministère des armées. Il est par ailleurs à noter que dans le cadre des générateurs <strong>Pacman</strong>, les différentes propriétés sont présentées sous la forme de fichier "<em>.properties</em>", car le format étant considéré comme plus lisible qu'un format "<em>.xml</em>" ou "<em>.yaml</em>". Cependant, à l'origine, ces propriétés sont sous format "<em>.yaml</em>" au niveau de la librairie. Il ne faut donc pas s'étonner de trouver ces informations sous ce format ("<em>.yaml</em>") au niveau de la documentation originelle (accessible uniquement pour les intervenants internes au ministère des armées).</p>
 <p>Si la couche de gestion du ministère a été activée pour la gestion de l'authentification utilisateur (Authentification sur SSO uniquement), le fichier de configuration est alors complété avec les (principales) propriétés suivantes par <strong>Pacman</strong> au niveau du fichier de configuration "<em>application.properties</em>" :    </p>
@@ -959,19 +1065,19 @@ Il s'agit des vues suivantes : </p>
 <p>Ici sont regroupées plusieurs propriétés qui sont en fait dispatchées dans différentes rubriques au niveau du fichier de configuration :</p>
 <ul>
 <li>
-<p>"<strong>project.frontend.uri</strong> : URL du frontend de l'application, utilisée pour les redirections après authentification réussie du SSO. Cette valeur doit être renseignée avec l'adresse publique d'accès au frontend. Si dans le cadre du développement d'un bakend, le développeur ne connait pas encore le frontend (ou plus simplement que le frontend n'est pas encore développé), mettre temporairement l'URL du backend.</p>
+<p>"<strong><em>project.frontend.uri</em></strong> : URL du frontend de l'application, utilisée pour les redirections après authentification réussie du SSO. Cette valeur doit être renseignée avec l'adresse publique d'accès au frontend. Si dans le cadre du développement d'un bakend, le développeur ne connait pas encore le frontend (ou plus simplement que le frontend n'est pas encore développé), mettre temporairement l'URL du backend.</p>
 </li>
 <li>
-<p>"<strong>project.context</strong> : chemin de contexte de l'application backend. Cette propriété reprend automatiquement la valeur de "<em>server.servlet.context-path</em>".</p>
+<p>"<strong><em>project.context</em></strong> : chemin de contexte de l'application backend. Cette propriété reprend automatiquement la valeur de "<em>server.servlet.context-path</em>".</p>
 </li>
 <li>
-<p>"<strong>myco.sso.front-redirect-uri</strong> : URL de redirection vers le frontend après une authentification SSO réussie. Par défaut, cette valeur est alignée sur "<em>project.frontend.uri</em>".</p>
+<p>"<strong><em>myco.sso.front-redirect-uri</em></strong> : URL de redirection vers le frontend après une authentification SSO réussie. Par défaut, cette valeur est alignée sur "<em>project.frontend.uri</em>".</p>
 </li>
 <li>
-<p>"<strong>myco.sso.endpoints.enabled</strong> : active ou désactive l'exposition des endpoints SSO au sein de l'application. La valeur "<em>true</em>" permet d'activer les endpoints nécessaires au fonctionnement pour l'interrogation du SSO.</p>
+<p>"<strong><em>myco.sso.endpoints.enabled</em></strong> : active ou désactive l'exposition des endpoints SSO au sein de l'application. La valeur "<em>true</em>" permet d'activer les endpoints nécessaires au fonctionnement pour l'interrogation du SSO.</p>
 </li>
 <li>
-<p>"<strong>myco.sso.threads-mode</strong> : mode de gestion des threads pour les traitements SSO.
+<p>"<strong><em>myco.sso.threads-mode</em></strong> : mode de gestion des threads pour les traitements SSO.
 La valeur auto permet à l'application d'adapter automatiquement le mode de gestion des threads en fonction de l'environnement d'exécution.</p>
 </li>
 </ul>
@@ -981,7 +1087,7 @@ La valeur auto permet à l'application d'adapter automatiquement le mode de gest
 <span class="na">myco.sso.endpoints.enabled</span><span class="o">=</span><span class="s">true</span>
 <span class="na">myco.sso.threads-mode</span><span class="o">=</span><span class="s">auto</span>
 </code></pre></div>
-<p>Ici, hormis pour la propriété "<strong>spring.security.oauth2.client.registration.keycloak.scope</strong>", il n'y a rien à modifier ou à compléter. Il est juste à noter que l'url définie pour la propriété "<strong>spring.security.oauth2.client.registration.keycloak.redirect-uri</strong>" est une URL technique interne automatiquement captée et gérée par Spring Security. Par ailleurs, "<em>{registrationId}</em>" est l'identifiant <strong>logique</strong> du client OAuth2, en général (pseudo-norme) cet identifiant est paramétré avec le nom du serveur SSO (dans notre cas : "<em>myco.sso.registration-id=keycloak</em>" ).</p>
+<p>Ici, hormis pour la propriété "<strong><em>spring.security.oauth2.client.registration.keycloak.scope</em></strong>", il n'y a rien à modifier ou à compléter. Il est juste à noter que l'url définie pour la propriété "<strong><em>spring.security.oauth2.client.registration.keycloak.redirect-uri</em></strong>" est une URL technique interne automatiquement captée et gérée par Spring Security. Par ailleurs, "<em>{registrationId}</em>" est l'identifiant <strong>logique</strong> du client OAuth2, en général (pseudo-norme) cet identifiant est paramétré avec le nom du serveur SSO (dans notre cas : "<em>myco.sso.registration-id=keycloak</em>" ).</p>
 <div class="codehilite"><pre><span></span><code><span class="na">spring.security.oauth2.client.registration.keycloak.client-id</span><span class="o">=</span><span class="s">${myco.sso.client-id}</span>
 <span class="na">spring.security.oauth2.client.registration.keycloak.client-secret</span><span class="o">=</span><span class="s">${myco.sso.client-secret}</span>
 <span class="na">spring.security.oauth2.client.registration.keycloak.authorization-grant-type</span><span class="o">=</span><span class="s">authorization_code</span>
@@ -991,17 +1097,17 @@ La valeur auto permet à l'application d'adapter automatiquement le mode de gest
 <span class="na">spring.security.oauth2.client.registration.keycloak.redirect-uri</span><span class="o">=</span><span class="s">${server.auth.url.back}${server.servlet.context-path}/login/oauth2/code/{registrationId}</span>
 </code></pre></div>
 <p>Configuration du comportement des cookies de session de l'application. </p>
-<p>La propriété "<strong>server.servlet.session.cookie.same-site</strong>" permet de contrôler le comportement des cookies de session lors de requêtes inter-domaines, dans le cadre de la protection contre les attaques de type CSRF (Cross-Site Request Forgery). Elle définit la politique SameSite du cookie, c'est-à-dire les conditions dans lesquelles le navigateur enverra le cookie vers le serveur. </p>
+<p>La propriété "<strong><em>server.servlet.session.cookie.same-site</em></strong>" permet de contrôler le comportement des cookies de session lors de requêtes inter-domaines, dans le cadre de la protection contre les attaques de type CSRF (Cross-Site Request Forgery). Elle définit la politique SameSite du cookie, c'est-à-dire les conditions dans lesquelles le navigateur enverra le cookie vers le serveur. </p>
 <p>Trois valeurs principales (officiellement supportées et fiables) sont possibles : </p>
 <ul>
 <li>
-<p>"<strong>strict</strong>", qui empêche le cookie d'être envoyé dans toutes les requêtes cross-site, offrant la sécurité maximale mais pouvant bloquer certaines redirections ou intégrations tierces </p>
+<p>"<strong><em>strict</em></strong>", qui empêche le cookie d'être envoyé dans toutes les requêtes cross-site, offrant la sécurité maximale mais pouvant bloquer certaines redirections ou intégrations tierces </p>
 </li>
 <li>
-<p>"<strong>lax</strong>", qui autorise l'envoi du cookie pour les requêtes GET initiées depuis un autre site (comme les liens), tout en bloquant la plupart des requêtes cross-site sensibles</p>
+<p>"<strong><em>lax</em></strong>", qui autorise l'envoi du cookie pour les requêtes GET initiées depuis un autre site (comme les liens), tout en bloquant la plupart des requêtes cross-site sensibles</p>
 </li>
 <li>
-<p>"<strong>none</strong>", qui autorise le cookie dans toutes les requêtes cross-site, mais nécessite que Secure=true pour fonctionner sur HTTPS. Le choix de cette propriété permet donc d'équilibrer la sécurité des sessions et la compatibilité fonctionnelle de l'application avec des redirections ou des intégrations tierces.</p>
+<p>"<strong><em>none</em></strong>", qui autorise le cookie dans toutes les requêtes cross-site, mais nécessite que Secure=true pour fonctionner sur HTTPS. Le choix de cette propriété permet donc d'équilibrer la sécurité des sessions et la compatibilité fonctionnelle de l'application avec des redirections ou des intégrations tierces.</p>
 </li>
 </ul>
 <div class="codehilite"><pre><span></span><code><span class="na">server.servlet.session.cookie.secure</span><span class="o">=</span><span class="s">false</span>
@@ -5020,7 +5126,7 @@ le type "<em>asynchronous</em>" pour la rubrique "<em>Synchronization</em>" du s
 <img alt="Service asynchrone" src="images/pcm-model-adv-batch-5.png"/>
 </div>
 <h4 id="mise-en-place-du-stockage-s3">Mise en place du stockage S3</h4>
-<p>Lors de la création du projet, plusieurs classes de haut niveau sont automatiquement générées au niveau du package "<strong><em>[package racine].app.storage.s3</em></strong>" pour le projet "<strong><em>[Nom de l'application]-server</em></strong>". Il s'agit : </p>
+<p>Lors de la création du projet, plusieurs classes de haut niveau sont automatiquement générées au niveau du package "<strong><em>[package racine].app.document.storage</em></strong>" pour le projet "<strong><em>[Nom de l'application]-server</em></strong>". Il s'agit : </p>
 <ul>
 <li>de la classe "<strong><em>[Nom de l'application]S3Properties</em></strong>" de récupération des paramètres dans le fichier "<em>application.properties</em>" pour le stockage S3. </li>
 <li>de la classe "<strong><em>[Nom de l'application]S3Factory</em></strong>" qui est une fabrique pour la construction et la mise à disposition de l'api (client S3) permettant de communiquer avec le serveur de stockage.</li>
@@ -5454,7 +5560,7 @@ Au niveau de l'implémentation pour la récupération du document, on peut remar
 <span class="w">        </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">metaDataMap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="p">().</span><span class="na">readValue</span><span class="p">(</span><span class="n">documentMeta</span><span class="p">,</span><span class="w"> </span>
 <span class="w">            </span><span class="k">new</span><span class="w"> </span><span class="n">TypeReference</span><span class="o">&lt;</span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">{});</span>
 
-<span class="w">        </span><span class="n">DemoS3ContentRequest</span><span class="w"> </span><span class="n">requestContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DemoS3ContentRequest</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">        </span><span class="n">DemoS3RequestContent</span><span class="w"> </span><span class="n">requestContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DemoS3RequestContent</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
 <span class="w">             </span><span class="p">.</span><span class="na">withKey</span><span class="p">(</span><span class="n">nomDocument</span><span class="p">)</span>
 <span class="w">             </span><span class="p">.</span><span class="na">withBucket</span><span class="p">(</span><span class="n">propsStorage</span><span class="p">.</span><span class="na">getBucket</span><span class="p">())</span>
 <span class="w">             </span><span class="p">.</span><span class="na">withMetadata</span><span class="p">(</span><span class="n">metaDataMap</span><span class="p">)</span>
@@ -5525,6 +5631,259 @@ Au niveau de l'implémentation pour la récupération du document, on peut remar
 <div align="center">
 <img alt="Architecture S3" src="images/pcm-soa-s3-impl.png" width="500"/>
 </div>
+<h4 id="protocoles-horodatage-signature">Protocoles horodatage / signature</h4>
+<p>L'horodatage électronique et la signature électronique reposent sur des mécanismes normalisés, mais ne disposent pas du même niveau de standardisation concernant les échanges avec les prestataires externes.</p>
+<p>L'horodatage s'appuie notamment sur la norme RFC 3161, qui définit précisément le format des requêtes, les modalités de communication avec une autorité d'horodatage (TSA) et le format des réponses. Il est donc possible de développer un mécanisme de communication générique, compatible avec les différents prestataires respectant ce protocole, sans connaître à l'avance leur implémentation particulière.</p>
+<p>La signature électronique repose notamment sur des formats normalisés tels que CMS/PKCS#7 (RFC 5652), qui définissent la structure des signatures et des données associées. En revanche, ces normes ne définissent pas d'API universelle pour solliciter un prestataire de signature. Chaque fournisseur dispose de ses propres modalités d'authentification, de transmission des documents, de gestion des signataires et de récupération des signatures.</p>
+<p>Le framework adopte donc deux approches complémentaires : un mécanisme générique de communication pour l'horodatage RFC 3161 et une architecture extensible pour la signature électronique, permettant aussi bien une signature locale qu'une intégration avec un prestataire externe au moyen d'un connecteur adapté.</p>
+<h4 id="mise-en-place-de-lhorodatage">Mise en place de l'horodatage</h4>
+<p>❗ Ce service est en version Alpha...</p>
+<p><strong>Pacman</strong> fournit un service d'horodatage électronique permettant d'associer à un document une preuve cryptographique de son existence à une date donnée. Il s'appuie sur le standard RFC 3161 – Internet X.509 Public Key Infrastructure Time-Stamp Protocol (TSP) et sur une autorité d'horodatage externe, appelée TSA (Time Stamping Authority). C'est l'autorité TSA qui signe cryptographiquement le jeton d'horodatage contenant l'empreinte du document et la date certifiée.</p>
+<p>Le service permet notamment de :</p>
+<ul>
+<li>Calculer l'empreinte cryptographique d'un document.</li>
+<li>Demander un horodatage à une autorité TSA.</li>
+<li>Récupérer et vérifier le jeton d'horodatage retourné.</li>
+<li>Vérifier le certificat de l'autorité d'horodatage et sa chaîne de certification.</li>
+<li>Contrôler, selon la configuration, l'état de révocation des certificats.</li>
+<li>Collecter les certificats et les preuves cryptographiques associées.</li>
+<li>Restituer ces éléments à l'application appelante pour leur conservation.</li>
+</ul>
+<p>Le framework est conçu comme un composant technique réutilisable. Par défaut, il ne prend pas en charge le stockage des documents ou des preuves, cette responsabilité appartient à l'application qui l'utilise (dans le cas de <strong>Pacman</strong> il s'agit du stockage de type S3).</p>
+<p>Le framework ne transmet pas le contenu du document à l'autorité d'horodatage. Il calcule d'abord une empreinte cryptographique du document. Cette empreinte est une représentation de taille fixe obtenue à partir du contenu du fichier au moyen d'un algorithme cryptographique, par exemple SHA-256.
+Une modification, même minime, du document entraîne normalement une empreinte différente.
+L'autorité TSA reçoit donc uniquement cette empreinte, et non le document original.</p>
+<p>Cela présente plusieurs avantages :</p>
+<ul>
+<li>Le document reste sous le contrôle de l'application.</li>
+<li>Son contenu n'est pas communiqué à l'autorité TSA.</li>
+<li>La preuve produite est indépendante du format du document.</li>
+<li>La vérification ultérieure peut être réalisée à partir du document original et du jeton conservé.</li>
+</ul>
+<p>Le protocole RFC 3161 définit les échanges entre un client et une autorité d'horodatage.
+Il repose principalement sur deux éléments.</p>
+<p>La demande d'horodatage (TimeStampReq) qui contient notamment :</p>
+<ul>
+<li>L'algorithme utilisé pour calculer l'empreinte.</li>
+<li>L'empreinte du document.</li>
+<li>Un nonce permettant d'associer la réponse à la demande.</li>
+<li>Une indication demandant l'inclusion du certificat du signataire du jeton.</li>
+</ul>
+<p>La réponse d'horodatage (TimeStampResp) qui contient le statut de la demande et, lorsqu'elle aboutit, un jeton d'horodatage signé (TimeStampToken).</p>
+<p>Ce jeton contient notamment :</p>
+<ul>
+<li>L'empreinte du document.</li>
+<li>L'algorithme de calcul de cette empreinte.</li>
+<li>La date d'horodatage certifiée (genTime).</li>
+<li>Le numéro de série du jeton.</li>
+<li>L'identifiant de l'autorité d'horodatage.</li>
+<li>La signature cryptographique de l'autorité TSA.</li>
+<li>Les certificats collectés.</li>
+<li>Les réponses OCSP collectées.</li>
+<li>Les CRL collectées.</li>
+</ul>
+<p>Le jeton est encodé au format ASN.1 DER et repose sur CMS (Cryptographic Message Syntax).
+Par ailleurs, OCSP (Online Certificate Status Protocol) permet de vérifier en ligne si un certificat électronique est toujours valide ou s'il a été révoqué. Le service interroge un serveur OCSP qui retourne son état : valide, révoqué ou indéterminé.</p>
+<p>CRL (Certificate Revocation List) quant à lui, est une liste publiée par une autorité de certification qui recense les certificats qu'elle a révoqués avant leur date d'expiration. Le framework télécharge cette liste et vérifie si le certificat concerné y figure.</p>
+<p>Ces deux mécanismes sont complémentaires : OCSP permet une interrogation individuelle et CRL fournit une liste de révocations. Ils permettent de vérifier que les certificats utilisés pour l'horodatage étaient fiables à la date considérée.</p>
+<div align="center">
+<img alt="Horodatage" src="images/pcm-soa-timestamp-impl.png" width="800"/>
+</div>
+<p>L'ensemble des classes générées sont situées dans du projet d'infrastructure au niveau du package "<strong><em>[Package racine].app.document.signature</em></strong>".</p>
+<p>Le point d'entrée principal est la classe "<strong><em>[Nom de l'application]TimestampService</em></strong>" qui expose une méthode publique unique "<strong><em>timestamp(final byte[] document)</em></strong>". Cette méthode reçoit le contenu binaire du document et retourne un objet de type "<strong><em>[Nom de l'application]TimestampResult</em></strong>".</p>
+<p>Le fonctionnement général est le suivant :</p>
+<ul>
+<li>Vérification du document fourni.</li>
+<li>Calcul de son empreinte cryptographique.</li>
+<li>Construction de la demande RFC 3161.</li>
+<li>Transmission de la demande à l'autorité TSA.</li>
+<li>Réception et analyse de la réponse.</li>
+<li>Vérification du jeton d'horodatage.</li>
+<li>Validation éventuelle de la chaîne de certificats.</li>
+<li>Contrôle éventuel de révocation et collecte des preuves.</li>
+</ul>
+<p>Le service est injecté directement dans le composant métier qui prend en charge les documents. Il n'est pas nécessaire de créer un service intermédiaire uniquement pour appeler l'horodatage.</p>
+<p>Par exemple, lors du téléversement d'un document :</p>
+<ul>
+<li>L'utilisateur sélectionne un fichier.</li>
+<li>L'application reçoit son contenu.</li>
+<li>L'application appelle "<strong><em>[Nom de l'application]TimestampService.timestamp(document)</em></strong>.</li>
+<li>Le framework réalise l'horodatage.</li>
+<li>L'application récupère CcTimestampResult.</li>
+<li>L'application stocke le document et les éléments d'horodatage.</li>
+</ul>
+<p>Pour que le service puisse horodater un document il suffit simplement d'ajouter la métadonnée "<em>STORAGE_TIMESTAMP</em>" au niveau de l'opération. Ainsi, si on reprend l'opération d'enregistrement d'un document préalablement modélisée pour le stockage S3, la génération devient  : </p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">ajouteFichier</span><span class="p">(</span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">nomDocument</span><span class="p">,</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">InputStream</span><span class="w"> </span><span class="n">document</span><span class="p">,</span><span class="w"> </span>
+<span class="w">    </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">documentType</span><span class="p">,</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">documentMeta</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="c1">// Start of user code acccf885e0e2a6ffd526ce98edbf7089</span>
+<span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">        </span><span class="n">DemoTimestampResult</span><span class="w"> </span><span class="n">timestampResult</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">timestampService</span><span class="p">.</span><span class="na">timestamp</span><span class="p">(</span><span class="n">document</span><span class="p">.</span><span class="na">readAllBytes</span><span class="p">());</span>
+
+<span class="w">        </span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">metaDataMap</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="p">().</span><span class="na">readValue</span><span class="p">(</span><span class="n">documentMeta</span><span class="p">,</span><span class="w"> </span>
+<span class="w">            </span><span class="k">new</span><span class="w"> </span><span class="n">TypeReference</span><span class="o">&lt;</span><span class="n">Map</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="o">&gt;&gt;</span><span class="p">()</span><span class="w"> </span><span class="p">{});</span>
+
+<span class="w">        </span><span class="n">DemoS3RequestContent</span><span class="w"> </span><span class="n">requestContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DemoS3RequestContent</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">             </span><span class="p">.</span><span class="na">withKey</span><span class="p">(</span><span class="n">nomDocument</span><span class="p">)</span>
+<span class="w">             </span><span class="p">.</span><span class="na">withBucket</span><span class="p">(</span><span class="n">propsStorage</span><span class="p">.</span><span class="na">getBucket</span><span class="p">())</span>
+<span class="w">             </span><span class="p">.</span><span class="na">withMetadata</span><span class="p">(</span><span class="n">metaDataMap</span><span class="p">)</span>
+<span class="w">             </span><span class="p">.</span><span class="na">withContentType</span><span class="p">(</span><span class="n">documentType</span><span class="p">)</span>
+<span class="w">             </span><span class="p">.</span><span class="na">withContent</span><span class="p">(</span><span class="n">document</span><span class="p">)</span>
+<span class="w">             </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">         </span><span class="n">clientStorage</span><span class="p">.</span><span class="na">upload</span><span class="p">(</span><span class="n">requestContent</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">DemoS3RequestContent</span><span class="w"> </span><span class="n">tokenContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DemoS3RequestContent</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">              </span><span class="p">.</span><span class="na">withKey</span><span class="p">(</span><span class="n">nomDocument</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">".tsr"</span><span class="p">)</span>
+<span class="w">              </span><span class="p">.</span><span class="na">withBucket</span><span class="p">(</span><span class="n">propsStorage</span><span class="p">.</span><span class="na">getBucket</span><span class="p">())</span>
+<span class="w">              </span><span class="p">.</span><span class="na">withContent</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ByteArrayInputStream</span><span class="p">(</span><span class="n">timestampResult</span><span class="p">.</span><span class="na">getToken</span><span class="p">()))</span>
+<span class="w">              </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">        </span><span class="n">clientStorage</span><span class="p">.</span><span class="na">upload</span><span class="p">(</span><span class="n">tokenContent</span><span class="p">);</span>
+
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">timestampResult</span><span class="p">.</span><span class="na">getCertificates</span><span class="p">().</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">              </span><span class="n">DemoS3RequestContent</span><span class="w"> </span><span class="n">certificatesContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DemoS3RequestContent</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">                 </span><span class="p">.</span><span class="na">withKey</span><span class="p">(</span><span class="n">nomDocument</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">".certificates/"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">".cer"</span><span class="p">)</span>
+<span class="w">                 </span><span class="p">.</span><span class="na">withBucket</span><span class="p">(</span><span class="n">propsStorage</span><span class="p">.</span><span class="na">getBucket</span><span class="p">())</span>
+<span class="w">                 </span><span class="p">.</span><span class="na">withContent</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ByteArrayInputStream</span><span class="p">(</span><span class="n">timestampResult</span><span class="p">.</span><span class="na">getCertificates</span><span class="p">().</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">)))</span>
+<span class="w">                 </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">               </span><span class="n">clientStorage</span><span class="p">.</span><span class="na">upload</span><span class="p">(</span><span class="n">certificatesContent</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">timestampResult</span><span class="p">.</span><span class="na">getOcspResponses</span><span class="p">().</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">              </span><span class="n">DemoS3RequestContent</span><span class="w"> </span><span class="n">ocspContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DemoS3RequestContent</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">                 </span><span class="p">.</span><span class="na">withKey</span><span class="p">(</span><span class="n">nomDocument</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">".ocsp/"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">".der"</span><span class="p">)</span>
+<span class="w">                 </span><span class="p">.</span><span class="na">withBucket</span><span class="p">(</span><span class="n">propsStorage</span><span class="p">.</span><span class="na">getBucket</span><span class="p">())</span>
+<span class="w">                 </span><span class="p">.</span><span class="na">withContent</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ByteArrayInputStream</span><span class="p">(</span><span class="n">timestampResult</span><span class="p">.</span><span class="na">getOcspResponses</span><span class="p">().</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">)))</span>
+<span class="w">                 </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">              </span><span class="n">clientStorage</span><span class="p">.</span><span class="na">upload</span><span class="p">(</span><span class="n">ocspContent</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">timestampResult</span><span class="p">.</span><span class="na">getCrls</span><span class="p">().</span><span class="na">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">              </span><span class="n">DemoS3RequestContent</span><span class="w"> </span><span class="n">crlsContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DemoS3RequestContent</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">                 </span><span class="p">.</span><span class="na">withKey</span><span class="p">(</span><span class="n">nomDocument</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">".crls/"</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">".cer"</span><span class="p">)</span>
+<span class="w">                 </span><span class="p">.</span><span class="na">withBucket</span><span class="p">(</span><span class="n">propsStorage</span><span class="p">.</span><span class="na">getBucket</span><span class="p">())</span>
+<span class="w">                 </span><span class="p">.</span><span class="na">withContent</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ByteArrayInputStream</span><span class="p">(</span><span class="n">timestampResult</span><span class="p">.</span><span class="na">getCrls</span><span class="p">().</span><span class="na">get</span><span class="p">(</span><span class="n">i</span><span class="p">)))</span>
+<span class="w">                 </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">              </span><span class="n">clientStorage</span><span class="p">.</span><span class="na">upload</span><span class="p">(</span><span class="n">crlsContent</span><span class="p">);</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">         </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">exception</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">         </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">RuntimeException</span><span class="p">(</span><span class="w"> </span><span class="s">"Erreur dans l'execution de l'opération 'ajouteFichier' : "</span><span class="w"> </span>
+<span class="w">            </span><span class="o">+</span><span class="w"> </span><span class="n">exception</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// End of user code</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>❗ Il est à noter que l'utilisation de l'horodatage entraine automatiquement la génération de l'annotation "<em>@Transactionnal</em>" au niveau de l'opération.</p>
+<p>❗ Dans le cadre d'une opération d'horodatage, deux éléments doivent obligatoirement être conservés : le document original, qui permettra de vérifier ultérieurement la correspondance avec l'empreinte horodatée, et le jeton d'horodatage RFC 3161, qui constitue la preuve de la date certifiée par l'autorité TSA. Les autres éléments constituent des sauvegardes complémentaires optionnelles, à savoir : les certificats utilisés lors de la validation, les réponses OCSP et les listes de révocation CRL.</p>
+<p>Leur conservation est toutefois fortement recommandée, notamment pour permettre une vérification ultérieure et préserver les éléments nécessaires à la validation à long terme, même si les services de certification ne sont plus accessibles.</p>
+<p>La récupération des éléments archivés s'effectue directement à partir de leur nom dans le stockage MinIO. Il suffit de connaître la clé utilisée lors de leur enregistrement pour les retrouver. Par exemple, pour récupérer le jeton d'horodatage associé à un document identifié par "<em>document</em>", il suffit d'utiliser la clé "<em>document</em>" + "<em>.tsr</em>". Le même principe s'applique aux certificats et aux preuves complémentaires, en utilisant les suffixes définis lors de leur sauvegarde.</p>
+<p>Il suffit donc de modéliser les services applicatifs nécessaires à la consultation de ces éléments, en leur fournissant les clés correspondantes pour effectuer leur récupération depuis le serveur S3.</p>
+<h4 id="mise-en-place-des-signatures">Mise en place des signatures</h4>
+<p>❗ Ce service est en version Alpha...</p>
+<p>Le framework propose un mécanisme de signature électronique des documents, entièrement réalisé côté serveur.</p>
+<p>❗ Il s'agit ici d'un générateur de type "<em>backend</em>", le choix retenu est donc de réaliser les opérations de signature électronique directement côté serveur, au moyen d'un service dédié et d'un fournisseur de signature configurable. Les informations cryptographiques nécessaires à la signature sont mises à disposition du backend, soit au moyen d'un magasin de clés au format PKCS12, soit depuis un coffre-fort externe tel que Vault. Cette approche présente l'avantage de centraliser les traitements cryptographiques, de simplifier l'intégration dans les applications métier et de ne pas imposer le développement d'une interface de signature spécifique. Elle permet également d'automatiser les opérations de signature et de maîtriser leur configuration au niveau de l'application.</p>
+<p>L'autre approche consisterait à proposer un parcours de signature directement à l'utilisateur depuis une interface graphique. Si elle répond à des besoins différents, cette solution implique une complexité supplémentaire importante : développement ou intégration d'une interface de consultation et de validation des documents, gestion de l'identité des signataires, authentification renforcée, recueil explicite de leur consentement, gestion des parcours de signature et des éventuelles signatures multiples, ainsi que suivi des opérations et traitement des retours du prestataire. Elle nécessite également de prendre en compte les exigences réglementaires propres au niveau de signature recherché, notamment pour les signatures avancées ou qualifiées.</p>
+<p>Le choix d'une signature côté serveur constitue donc une première approche volontairement centralisée et maîtrisée, adaptée aux besoins de signature automatisée et aux traitements métier du framework. Il ne vise pas à remplacer les parcours de signature personnelle nécessitant l'intervention explicite d'un utilisateur, qui doivent faire l'objet d'une intégration spécifique si les besoins fonctionnels du projet le justifient.</p>
+<p>❗ Lorsqu'un utilisateur souhaite signer un document, l'application doit transmettre au service de signature l'identité de l'utilisateur authentifié (nom, prénom et, si nécessaire, identifiant unique). Cette identité doit impérativement être récupérée côté serveur à partir du contexte d'authentification de l'utilisateur (session, jeton JWT, etc.) et ne doit jamais être considérée comme fiable lorsqu'elle est simplement transmise par le navigateur. </p>
+<p>Dans le cas d'un prestataire externe, ces informations sont communiquées au prestataire afin qu'il puisse établir le lien entre l'utilisateur, son processus d'authentification et le certificat électronique utilisé pour produire la signature. Le prestataire peut notamment mettre en œuvre une authentification complémentaire pour confirmer l'identité du signataire avant d'autoriser la signature. Ainsi, le document signé peut être associé à une identité vérifiée et non simplement au compte utilisateur ayant déclenché l'opération.</p>
+<p>La solution proposée permet donc de faire signer des documents en local ou par un prestataire de signature externe et de vérifier la validité des signatures produites.</p>
+<p>La signature électronique repose sur des mécanismes cryptographiques utilisant des certificats numériques. Elle permet notamment de garantir :</p>
+<ul>
+<li>L'authenticité : identifier le signataire à partir de son certificat.</li>
+<li>L'intégrité : vérifier que le document n'a pas été modifié après sa signature.</li>
+<li>La traçabilité : conserver les éléments cryptographiques nécessaires à la vérification ultérieure de la signature.</li>
+</ul>
+<p>Le mécanisme est conçu pour être exploité depuis les traitements métier de l'application. Il suffit de faire appel au service de signature pour transmettre le document à signer et récupérer le document signé.</p>
+<p>La conservation du document signé reste indépendante du mécanisme cryptographique. Elle peut être réalisée au moyen des services de stockage de l'application, notamment sur un stockage compatible S3 tel que MinIO. Cela permet de conserver le document original, le document signé et, si nécessaire, les preuves complémentaires associées à la signature.</p>
+<p>La production de la signature est déléguée à un prestataire spécialisé. Le framework assure quant à lui l'intégration avec ce prestataire et la validation du résultat obtenu. Le framework est conçu comme un composant technique réutilisable. Par défaut, il ne prend pas en charge le stockage des documents ou des preuves, cette responsabilité appartient à l'application qui l'utilise (dans le cas de <strong>Pacman</strong> il s'agit du stockage de type S3).</p>
+<div align="center">
+<img alt="Signature" src="images/pcm-soa-signature-impl.png" width="800"/>
+</div>
+<p>L'ensemble des classes générées sont situées dans du projet d'infrastructure au niveau du package "<strong><em>[Package racine].app.document.signature</em></strong>".</p>
+<p>Le point d'entrée principal est la classe "<strong><em>[Nom de l'application]SignatureService</em></strong>" qui expose une méthode publique unique "<strong><em>sign(final byte[] document)</em></strong>". Cette méthode reçoit le contenu binaire du document et retourne un objet de type "<strong><em>[Nom de l'application]SignatureResult</em></strong>". Cette organisation sépare les opérations cryptographiques, les échanges avec le prestataire et les contrôles de confiance associés aux certificats.</p>
+<p>La signature est réalisée soit en local, soit par un prestataire externe configuré dans l'application. Le framework permet de basculer simplement d'une implémentation locale vers un prestataire externe de signature électronique, sans modifier le code métier ni le service de signature. Ce changement s'effectue exclusivement à partir du paramètre de configuration "<em>sign.signature-provider</em>", défini dans le fichier "<em>application.properties</em>".</p>
+<p>Par défaut, le framework utilise l'implémentation locale :</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Prestataire de signature : LOCAL ou EXTERNAL</span>
+<span class="na">sign.signature-provider</span><span class="o">=</span><span class="s">LOCAL</span>
+</code></pre></div>
+<p>Pour utiliser un prestataire externe, il suffit de modifier cette propriété</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Prestataire de signature : LOCAL ou EXTERNAL</span>
+<span class="na">sign.signature-provider</span><span class="o">=</span><span class="s">EXTERNAL</span>
+</code></pre></div>
+<p>Au démarrage de l'application, Spring sélectionne automatiquement l'implémentation correspondante de l'interface "<strong><em>[Nom de l'application]SignatureProvider</em></strong>" grâce aux annotations "<em>@ConditionalOnProperty</em>".</p>
+<p>L'implémentation locale assure directement la production de la signature CMS, tandis que l'implémentation externe délègue cette opération au service du prestataire, au moyen de son API ou de son protocole d'intégration spécifique.</p>
+<p>Dans les deux cas, le fonctionnement du service de signature reste identique : il récupère le résultat de la signature et assure ensuite sa validation au moyen du service commun de validation. Ainsi, le recours à un prestataire externe ne nécessite aucune modification de l'application métier : seul le paramétrage et l'implémentation de l'interface d'intégration avec le prestataire sont nécessaires.</p>
+<p>❗ Dans le cas d'une implémentation externe, le code spécifique au prestataire doit être développé dans les balises de type "<em>user code</em>" prévues à cet effet au niveau du code généré. Ces zones permettent d'intégrer librement les mécanismes de communication, d'authentification et d'échange avec le prestataire, sans risquer de perdre les développements lors d'une nouvelle génération du projet.</p>
+<p>Dans le cas d'un prestataire externe par exemple : </p>
+<ul>
+<li>
+<p>Le service "<strong><em>[Nom de l'application]SignatureService</em></strong>" transmet le document à signer au composant (implémentation par défaut) "<strong><em>[Nom de l'application][External]SignatureProvider</em></strong>", qui assure la communication avec le prestataire.</p>
+</li>
+<li>
+<p>Le prestataire retourne un document signé au format CMS (Cryptographic Message Syntax). Ce format standard permet de transporter la signature cryptographique ainsi que les certificats nécessaires à son identification et à sa vérification.</p>
+</li>
+<li>
+<p>Le document signé est ensuite retourné à l'application pour être exploité ou conservé.</p>
+</li>
+</ul>
+<p>Le processus de signature comprend donc les étapes suivantes :</p>
+<ul>
+<li>Réception du document à signer.</li>
+<li>Vérification de la présence et de la validité du document.</li>
+<li>Transmission du document au prestataire de signature.</li>
+<li>Récupération du document signé au format CMS.</li>
+<li>Validation cryptographique de la signature lorsque cette fonctionnalité est activée.</li>
+<li>Retour du document signé à l'application.</li>
+</ul>
+<p>Pour que le service puisse signer un document il suffit simplement d'ajouter la métadonnée "<em>STORAGE_SIGNATURE</em>" au niveau de l'opération. Ainsi, si on reprend l'opération d'enregistrement d'un document préalablement modélisée pour le stockage S3, la génération devient : </p>
+<div class="codehilite"><pre><span></span><code><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">ajouteFichier</span><span class="p">(</span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">nomDocument</span><span class="p">,</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">InputStream</span><span class="w"> </span><span class="n">document</span><span class="p">,</span><span class="w"> </span>
+<span class="w">    </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">documentType</span><span class="p">,</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">documentMeta</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+
+<span class="w">    </span><span class="c1">// Start of user code acccf885e0e2a6ffd526ce98edbf7089</span>
+<span class="w">    </span><span class="k">try</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">DemoS3RequestContent</span><span class="w"> </span><span class="n">requestContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DemoS3RequestContent</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">          </span><span class="p">.</span><span class="na">withKey</span><span class="p">(</span><span class="n">nomDocument</span><span class="p">)</span>
+<span class="w">          </span><span class="p">.</span><span class="na">withBucket</span><span class="p">(</span><span class="n">propsStorage</span><span class="p">.</span><span class="na">getBucket</span><span class="p">())</span>
+<span class="w">          </span><span class="p">.</span><span class="na">withMetadata</span><span class="p">(</span><span class="n">metaDataMap</span><span class="p">)</span>
+<span class="w">          </span><span class="p">.</span><span class="na">withContentType</span><span class="p">(</span><span class="n">documentType</span><span class="p">)</span>
+<span class="w">          </span><span class="p">.</span><span class="na">withContent</span><span class="p">(</span><span class="n">document</span><span class="p">)</span>
+<span class="w">          </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">        </span><span class="n">clientStorage</span><span class="p">.</span><span class="na">upload</span><span class="p">(</span><span class="n">requestContent</span><span class="p">);</span>
+
+<span class="w">        </span><span class="kd">final</span><span class="w"> </span><span class="kt">byte</span><span class="o">[]</span><span class="w"> </span><span class="n">documentBytes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">document</span><span class="p">.</span><span class="na">readAllBytes</span><span class="p">();</span>
+<span class="w">        </span><span class="kd">final</span><span class="w"> </span><span class="kt">byte</span><span class="o">[]</span><span class="w"> </span><span class="n">signature</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="p">.</span><span class="na">signatureService</span><span class="p">.</span><span class="na">sign</span><span class="p">(</span><span class="n">documentBytes</span><span class="p">);</span>
+
+<span class="w">        </span><span class="n">DemoS3RequestContent</span><span class="w"> </span><span class="n">signatureContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">DemoS3RequestContent</span><span class="p">.</span><span class="na">builder</span><span class="p">()</span>
+<span class="w">          </span><span class="p">.</span><span class="na">withKey</span><span class="p">(</span><span class="n">nomDocument</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">".p7s"</span><span class="p">)</span>
+<span class="w">          </span><span class="p">.</span><span class="na">withBucket</span><span class="p">(</span><span class="n">propsStorage</span><span class="p">.</span><span class="na">getBucket</span><span class="p">())</span>
+<span class="w">          </span><span class="p">.</span><span class="na">withContentType</span><span class="p">(</span><span class="s">"application/pkcs7-signature"</span><span class="p">)</span>
+<span class="w">          </span><span class="p">.</span><span class="na">withContent</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">ByteArrayInputStream</span><span class="p">(</span><span class="n">signature</span><span class="p">))</span>
+<span class="w">          </span><span class="p">.</span><span class="na">build</span><span class="p">();</span>
+
+<span class="w">        </span><span class="n">clientStorage</span><span class="p">.</span><span class="na">upload</span><span class="p">(</span><span class="n">signatureContent</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="kc">null</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">Exception</span><span class="w"> </span><span class="n">exception</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">RuntimeException</span><span class="p">(</span><span class="w"> </span><span class="s">"Erreur dans l'execution de l'opération 'ajouteFichier' : "</span><span class="w"> </span>
+<span class="w">        </span><span class="o">+</span><span class="w"> </span><span class="n">exception</span><span class="p">.</span><span class="na">getMessage</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// End of user code</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Une fois la signature obtenue, le document original et sa signature sont enregistrés séparément dans le stockage S3 (MinIO). Le document original est conservé sans modification, tandis que le fichier contenant la signature électronique est enregistré sous le même nom, avec l'extension .p7s.</p>
+<p>Par exemple, pour un document nommé monDocument.pdf, les deux fichiers conservés sont :</p>
+<ul>
+<li>"<em>monDocument.pdf</em>" : le document original.</li>
+<li>"<em>monDocument.pdf.p7s</em>" : le fichier contenant la signature électronique au format CMS.</li>
+</ul>
+<p>Cette séparation permet de conserver le document dans son format d'origine et de disposer indépendamment de sa signature électronique. Les deux fichiers peuvent ainsi être récupérés ultérieurement pour effectuer une vérification de la signature.</p>
+<p><strong>Remarque</strong> : la signature CMS produite dans ce fonctionnement est détachée du document original. Elle ne modifie donc pas le contenu du document et doit être conservée avec celui-ci pour permettre sa vérification ultérieure.</p>
 <h4 id="mise-en-place-de-stomp-push">Mise en place de Stomp (Push)</h4>
 <p>Le mécanisme de Push repose sur le protocole STOMP, qui permet d'échanger des messages entre le serveur Spring Boot et les applications clientes connectées via WebSocket. Contrairement aux échanges REST classiques, le serveur peut ainsi transmettre une notification à un client sans attendre une nouvelle requête de sa part.</p>
 <p>L'implémentation s'appuie sur trois composants principaux : la configuration WebSocket/STOMP, le broker de messagerie et le service d'envoi des notifications.</p>
@@ -6499,6 +6858,7 @@ Run<span class="w"> </span><span class="sb">`</span>npm<span class="w"> </span>a
 <h2 id="problemes-courants-et-resolution">❓ Problèmes Courants et Résolution</h2>
 <hr/>
 <p>• <strong>La création ou la construction de mon projet Maven échoue avec des erreurs de téléchargement de dépendances ou de lecture de POM</strong> : Avant toute création de projet, vérifier qu'aucun antivirus, pare-feu ou logiciel de sécurité (notamment ceux effectuant une inspection SSL/HTTPS) ne bloque l'accès aux dépôts Maven, aux certificats ou aux connexions réseau nécessaires au téléchargement des dépendances. Ces outils peuvent intercepter les communications HTTPS et provoquer des erreurs de résolution de dépendances ou de certificats. Le cas échéant, désactiver temporairement ces protections ou configurez-les correctement (ajout des certificats requis, exclusions réseau) avant de relancer la création ou la construction du projet.</p>
+<p>• <strong><em>La création de mon projet Maven (suite à la validation du formulaire) se termine avec des erreurs au niveau des classes java</em>* : Dans de très rares cas, il est possible de rencontrer cette problématique. Par souci de simplicité, </strong>Pacman** intègre dans les classes générées le maximum d'imports susceptibles d'être nécessaires, sans effectuer de distinction systématique entre les différentes options de création sélectionnées. Le mécanisme s'appuie sur les fonctionnalités d'Eclipse, qui effectue normalement automatiquement le nettoyage des imports inutilisés. Dans de rares cas, ce nettoyage automatique ne s'effectue pas correctement et certains imports inutilisés peuvent subsister dans les classes générées. Ces imports résiduels n'ont aucune incidence sur le fonctionnement du code. Il suffit alors de sélectionner la classe concernée et d'utiliser le raccourci Ctrl + Maj + O (Organize Imports) pour supprimer les imports inutilisés et réorganiser automatiquement les déclarations nécessaires.</p>
 <p>• <strong>Quand  je lance les tests unitaires de persistance, j'ai des erreurs au niveau de la base de données</strong> : Le script d'initialisation des données pour le lancement des tests est entre balises de type "<em>user code</em>". Avant de lancer les tests, toujours bien vérifier que l'initialisation des tables est bien en adéquation avec la dernière génération. Si vous relancez la génération des scripts SQL, il faut : soit supprimer le précedent script d'initialisation, soit l'adapter en recopiant les données générées au niveau des balises "<em>user code</em>". </p>
 <p>• <strong>Quand je relance une génération j'ai des erreurs au niveau de mes classes à cause de données manquantes dans les imports</strong> : ceci est une problématique liée plus précisément à des modifications de modélisation suite à générations antérieures. </p>
 <p><strong>Pacman</strong>, afin de conserver les imports non générés (ceux spécifiquement (et éventuellement) rajoutés par les développeurs) est obligé de générer les imports entre balise de type "<em>user code</em>". Ainsi, lors des futures demandes de génération, les imports utilisateurs ne sont pas écrasés. </p>
@@ -6769,6 +7129,18 @@ Run<span class="w"> </span><span class="sb">`</span>npm<span class="w"> </span>a
 <td>OUI</td>
 <td>Assigne le type de rétention du document</td>
 <td>SERVICE</td>
+</tr>
+<tr>
+<td>STORAGE_TIMESTAMP</td>
+<td>NON</td>
+<td>Le document doit être horodaté avant enregistrement</td>
+<td>OPERATION</td>
+</tr>
+<tr>
+<td>STORAGE_SIGNATURE</td>
+<td>NON</td>
+<td>Le document doit être signé avant enregistrement</td>
+<td>OPERATION</td>
 </tr>
 <tr>
 <td>CUSTOM</td>
@@ -7219,6 +7591,6 @@ Run<span class="w"> </span><span class="sb">`</span>npm<span class="w"> </span>a
 <span class="c1">// End of user code</span>
 </code></pre></div>
 </main>
-<nav class="local-toc"><ul><li><a href="#introduction">🚀 Introduction</a></li><li><a href="#plugin-et-architecture-hexagonale">🧩 Plugin et architecture hexagonale</a></li><ul><li><a href="#plugin-pacman">Plugin Pacman</a></li><li><a href="#architecture-hexagonale">Architecture hexagonale</a></li><li><a href="#pacman-et-lhexagonal">Pacman et l'hexagonal</a></li></ul><li><a href="#installation">🛠️ Installation</a></li><ul><li><a href="#prerequis">Prérequis</a></li><li><a href="#plugins-externes">Plugins externes</a></li><li><a href="#plugin-pacman_1">Plugin Pacman</a></li></ul><li><a href="#creation-du-projet">☕ Création du projet</a></li><ul><li><a href="#wizard-de-creation">Wizard de création</a></li><li><a href="#cas-projet-fournisseur">Cas projet fournisseur</a></li><li><a href="#cas-projet-client-springboot">Cas projet client (SpringBoot)</a></li><li><a href="#cas-projet-client-react">Cas projet client (React)</a></li></ul><li><a href="#fichiers-generes">📝 Fichiers Générés</a></li><ul><li><a href="#cas-projet-fournisseur-springboot">📁 Cas projet fournisseur (SpringBoot)</a></li><li><a href="#gestion-des-versions-et-independance-vis-a-vis-du-parent-spring-boot">Gestion des versions et indépendance vis-à-vis du parent Spring Boot</a></li><li><a href="#cas-projet-client-springboot_1">📁 Cas projet client (SpringBoot)</a></li><li><a href="#cas-projet-client-react_1">📁 Cas projet client (React)</a></li></ul><li><a href="#fichiers-de-configuration">📝 Fichiers de configuration</a></li><ul><li><a href="#cas-projet-fournisseur_1">📁 Cas projet fournisseur</a></li><ul><li><a href="#applicationproperties">application.properties</a></li><li><a href="#api-de-sante">Api de santé</a></li><li><a href="#open-api">Open Api</a></li><li><a href="#uris">URIs</a></li><li><a href="#serveur-sso">Serveur SSO</a></li><li><a href="#serveur-http">Serveur HTTP</a></li><li><a href="#logging">Logging</a></li><li><a href="#les-profils">Les profils</a></li><li><a href="#cache">Cache</a></li><li><a href="#circuit-breaker">Circuit-breaker</a></li><li><a href="#coffre-fort">Coffre-fort</a></li><li><a href="#datasources">Datasources</a></li><li><a href="#services-push">Services Push</a></li><li><a href="#stockage-s3">Stockage S3</a></li><li><a href="#librairie-sso-du-ministere">Librairie SSO du ministère</a></li><li><a href="#contexte-disolation">Contexte d'isolation</a></li><li><a href="#testsproperties">tests.properties</a></li></ul><li><a href="#cas-projet-client-springboot_2">📁 Cas projet client (SpringBoot)</a></li><ul><li><a href="#applicationproperties_1">application.properties</a></li></ul><li><a href="#cas-projet-client-react_2">📁 Cas projet client (React)</a></li><ul><li><a href="#npmignore">.npmignore</a></li><li><a href="#npmrc">.npmrc</a></li><li><a href="#packagejson">package.json</a></li><li><a href="#tsconfigbuildjson">tsconfig.build.json</a></li><li><a href="#tsconfigjson">tsconfig.json</a></li></ul><li><a href="#securisation-de-la-configuration">🔑 Sécurisation de la configuration</a></li><ul><li><a href="#les-variables-denvironnement">Les variables d'environnement</a></li><li><a href="#externaliser-la-configuration">Externaliser la configuration</a></li><li><a href="#utiliser-un-coffre-fort">Utiliser un coffre-fort</a></li></ul></ul><li><a href="#gestion-des-imports">📦 Gestion des imports</a></li><li><a href="#cas-projet-fournisseur_2">📁 Cas projet fournisseur</a></li><ul><li><a href="#generation-de-la-persistance">🛢 Génération de la persistance</a></li><ul><li><a href="#modelisation">Modélisation</a></li><li><a href="#generation">Génération</a></li><li><a href="#tests">Tests</a></li></ul><li><a href="#generation-des-regles-de-gestion">📏 Génération des règles de gestion</a></li><ul><li><a href="#modelisation_1">Modélisation</a></li><li><a href="#generation_1">Génération</a></li></ul><li><a href="#generation-des-services">🌐 Génération des services</a></li><ul><li><a href="#modelisation_2">Modélisation</a></li><li><a href="#generation_2">Génération</a></li><li><a href="#tests_1">Tests</a></li></ul><li><a href="#generation-du-peuplement-de-la-base">Génération du peuplement de la base</a></li><ul><li><a href="#generation_3">Génération</a></li><li><a href="#tests_2">Tests</a></li></ul><li><a href="#gestion-des-champs-automatiques">➕ Gestion des champs automatiques</a></li><ul><li><a href="#champs-predefinis">Champs prédéfinis</a></li><li><a href="#cycle-de-vie">Cycle de vie</a></li></ul><li><a href="#gestion-de-la-securite">🔑 Gestion de la sécurité</a></li><ul><li><a href="#modelisation_3">Modélisation</a></li><li><a href="#generation_4">Génération</a></li><li><a href="#librairie-sso-du-ministere_1">Librairie SSO du ministère</a></li></ul><li><a href="#generation-des-tests-fonctionnels-dapi">🥋 Génération des tests fonctionnels d'API</a></li><ul><li><a href="#architecture-hexagonale_1">Architecture hexagonale</a></li><li><a href="#le-framework-karate">Le framework Karaté</a></li><li><a href="#creation-des-tests-couche-infra">Création des tests (couche infra)</a></li><li><a href="#initialisation-des-donnees">Initialisation des données</a></li><li><a href="#centralisation-de-tests-communs">Centralisation de tests communs</a></li><li><a href="#resultat-des-tests-reporting">Résultat des tests (reporting)</a></li><li><a href="#exemple-de-scenario-complexe">Exemple de scénario complexe</a></li><li><a href="#la-couche-metier-domaine">La couche métier (domaine)</a></li></ul><li><a href="#generation-des-relations">🧩 Génération des relations</a></li><ul><li><a href="#relation-101">Relation (1)/(0,1)</a></li><li><a href="#relation-01">Relation (0,*)/(1,*)</a></li><li><a href="#relation-reflexive-101">Relation réflexive (1)/(0,1)</a></li><li><a href="#relation-reflexive-01">Relation réflexive (0,*)/(1,*)</a></li><li><a href="#relation-bidirectionnelle-01">Relation bidirectionnelle (0,*)/(1,*)</a></li><li><a href="#relation-01-et-objets-metier">Relation (0,*)/(1,*) et objets métier</a></li><li><a href="#relations-swagger-ui">Relations : swagger-ui</a></li><li><a href="#relations-strategies-dexposition">Relations : stratégies d'exposition</a></li></ul><li><a href="#documentation-open-api">🔧 Documentation Open Api</a></li><ul><li><a href="#documentation-generale">Documentation générale</a></li><li><a href="#documentation-des-services">Documentation des services</a></li><li><a href="#documentation-pour-les-objets-serialises">Documentation pour les objets sérialisés</a></li><li><a href="#affichage-et-tests">Affichage et tests</a></li></ul><li><a href="#generation-avancee">📐 Génération avancée</a></li><ul><li><a href="#mise-a-disposition-de-lentity-manager">Mise à disposition de l'entity manager</a></li><li><a href="#utilisation-du-lazy-loading">Utilisation du lazy loading</a></li><li><a href="#utilisation-de-cascade">Utilisation de cascade</a></li><li><a href="#utilisation-des-transactions">Utilisation des transactions</a></li><li><a href="#utilisation-de-lheritage">Utilisation de l'héritage</a></li><li><a href="#exemple-de-modelisation-avancee">Exemple de modélisation avancée</a></li><li><a href="#renvoie-dentites-partielles">Renvoie d'entités partielles</a></li><li><a href="#domaine-et-persistances">Domaine et persistances.</a></li><li><a href="#mise-en-place-dun-service-pagine">Mise en place d'un service paginé</a></li><li><a href="#mise-en-place-du-circuit-breaker">Mise en place du "circuit-breaker"</a></li><li><a href="#mise-en-place-des-traitements-asynchrones">Mise en place des traitements asynchrones</a></li><li><a href="#mise-en-place-du-stockage-s3">Mise en place du stockage S3</a></li><li><a href="#mise-en-place-de-stomp-push">Mise en place de Stomp (Push)</a></li><li><a href="#mise-en-place-dun-service-custom">Mise en place d'un service custom</a></li><li><a href="#controle-disolation-des-donnees">Contrôle d'isolation des données</a></li><li><a href="#audit-des-services-et-de-lauthentification">Audit des services et de l'authentification</a></li></ul><li><a href="#validation-de-la-modelisation">✔️ Validation de la modélisation</a></li><li><a href="#deploiement-de-lapplication">📦 Déploiement de l'application</a></li></ul><li><a href="#cas-projet-client">📁 Cas projet client</a></li><li><a href="#cas-projet-client-springboot_3">📁 Cas projet client (SpringBoot)</a></li><ul><li><a href="#webclient">WebClient</a></li><li><a href="#recuperation-du-fichier-swagger">Récupération du fichier Swagger</a></li><li><a href="#modelisation_4">Modélisation</a></li><li><a href="#generation_5">Génération</a></li><li><a href="#tests_3">Tests</a></li><li><a href="#deploiement">Déploiement</a></li></ul><li><a href="#cas-projet-client-react_3">📁 Cas projet client (React)</a></li><ul><li><a href="#axios">Axios</a></li><li><a href="#modelisation_5">Modélisation</a></li><li><a href="#generation_6">Génération</a></li><li><a href="#deploiement_1">Déploiement</a></li></ul><li><a href="#problemes-courants-et-resolution">❓ Problèmes Courants et Résolution</a></li><li><a href="#annexes">📎 Annexes</a></li><ul><li><a href="#metadonnees-disponibles">Métadonnées disponibles</a></li><li><a href="#exemples-de-metadonnees">Exemples de métadonnées</a></li><li><a href="#regles-de-validation">Règles de validation</a></li><li><a href="#metadonnees-sso">Métadonnées SSO</a></li><li><a href="#exemple-configuration-sso">Exemple configuration SSO</a></li></ul></ul></nav>
+<nav class="local-toc"><ul><li><a href="#introduction">🚀 Introduction</a></li><li><a href="#plugin-et-architecture-hexagonale">🧩 Plugin et architecture hexagonale</a></li><ul><li><a href="#plugin-pacman">Plugin Pacman</a></li><li><a href="#architecture-hexagonale">Architecture hexagonale</a></li><li><a href="#pacman-et-lhexagonal">Pacman et l'hexagonal</a></li></ul><li><a href="#installation">🛠️ Installation</a></li><ul><li><a href="#prerequis">Prérequis</a></li><li><a href="#plugins-externes">Plugins externes</a></li><li><a href="#plugin-pacman_1">Plugin Pacman</a></li></ul><li><a href="#creation-du-projet">☕ Création du projet</a></li><ul><li><a href="#wizard-de-creation">Wizard de création</a></li><li><a href="#cas-projet-fournisseur">Cas projet fournisseur</a></li><li><a href="#cas-projet-client-springboot">Cas projet client (SpringBoot)</a></li><li><a href="#cas-projet-client-react">Cas projet client (React)</a></li></ul><li><a href="#fichiers-generes">📝 Fichiers Générés</a></li><ul><li><a href="#cas-projet-fournisseur-springboot">📁 Cas projet fournisseur (SpringBoot)</a></li><li><a href="#gestion-des-versions-et-independance-vis-a-vis-du-parent-spring-boot">Gestion des versions et indépendance vis-à-vis du parent Spring Boot</a></li><li><a href="#cas-projet-client-springboot_1">📁 Cas projet client (SpringBoot)</a></li><li><a href="#cas-projet-client-react_1">📁 Cas projet client (React)</a></li></ul><li><a href="#fichiers-de-configuration">📝 Fichiers de configuration</a></li><ul><li><a href="#cas-projet-fournisseur_1">📁 Cas projet fournisseur</a></li><ul><li><a href="#applicationproperties">application.properties</a></li><li><a href="#api-de-sante">Api de santé</a></li><li><a href="#open-api">Open Api</a></li><li><a href="#uris">URIs</a></li><li><a href="#serveur-sso">Serveur SSO</a></li><li><a href="#serveur-http">Serveur HTTP</a></li><li><a href="#logging">Logging</a></li><li><a href="#les-profils">Les profils</a></li><li><a href="#cache">Cache</a></li><li><a href="#circuit-breaker">Circuit-breaker</a></li><li><a href="#coffre-fort">Coffre-fort</a></li><li><a href="#datasources">Datasources</a></li><li><a href="#services-push">Services Push</a></li><li><a href="#stockage-s3">Stockage S3</a></li><li><a href="#signature-et-horodatage">Signature et horodatage</a></li><li><a href="#librairie-sso-du-ministere">Librairie SSO du ministère</a></li><li><a href="#contexte-disolation">Contexte d'isolation</a></li><li><a href="#testsproperties">tests.properties</a></li></ul><li><a href="#cas-projet-client-springboot_2">📁 Cas projet client (SpringBoot)</a></li><ul><li><a href="#applicationproperties_1">application.properties</a></li></ul><li><a href="#cas-projet-client-react_2">📁 Cas projet client (React)</a></li><ul><li><a href="#npmignore">.npmignore</a></li><li><a href="#npmrc">.npmrc</a></li><li><a href="#packagejson">package.json</a></li><li><a href="#tsconfigbuildjson">tsconfig.build.json</a></li><li><a href="#tsconfigjson">tsconfig.json</a></li></ul><li><a href="#securisation-de-la-configuration">🔑 Sécurisation de la configuration</a></li><ul><li><a href="#les-variables-denvironnement">Les variables d'environnement</a></li><li><a href="#externaliser-la-configuration">Externaliser la configuration</a></li><li><a href="#utiliser-un-coffre-fort">Utiliser un coffre-fort</a></li></ul></ul><li><a href="#gestion-des-imports">📦 Gestion des imports</a></li><li><a href="#cas-projet-fournisseur_2">📁 Cas projet fournisseur</a></li><ul><li><a href="#generation-de-la-persistance">🛢 Génération de la persistance</a></li><ul><li><a href="#modelisation">Modélisation</a></li><li><a href="#generation">Génération</a></li><li><a href="#tests">Tests</a></li></ul><li><a href="#generation-des-regles-de-gestion">📏 Génération des règles de gestion</a></li><ul><li><a href="#modelisation_1">Modélisation</a></li><li><a href="#generation_1">Génération</a></li></ul><li><a href="#generation-des-services">🌐 Génération des services</a></li><ul><li><a href="#modelisation_2">Modélisation</a></li><li><a href="#generation_2">Génération</a></li><li><a href="#tests_1">Tests</a></li></ul><li><a href="#generation-du-peuplement-de-la-base">Génération du peuplement de la base</a></li><ul><li><a href="#generation_3">Génération</a></li><li><a href="#tests_2">Tests</a></li></ul><li><a href="#gestion-des-champs-automatiques">➕ Gestion des champs automatiques</a></li><ul><li><a href="#champs-predefinis">Champs prédéfinis</a></li><li><a href="#cycle-de-vie">Cycle de vie</a></li></ul><li><a href="#gestion-de-la-securite">🔑 Gestion de la sécurité</a></li><ul><li><a href="#modelisation_3">Modélisation</a></li><li><a href="#generation_4">Génération</a></li><li><a href="#librairie-sso-du-ministere_1">Librairie SSO du ministère</a></li></ul><li><a href="#generation-des-tests-fonctionnels-dapi">🥋 Génération des tests fonctionnels d'API</a></li><ul><li><a href="#architecture-hexagonale_1">Architecture hexagonale</a></li><li><a href="#le-framework-karate">Le framework Karaté</a></li><li><a href="#creation-des-tests-couche-infra">Création des tests (couche infra)</a></li><li><a href="#initialisation-des-donnees">Initialisation des données</a></li><li><a href="#centralisation-de-tests-communs">Centralisation de tests communs</a></li><li><a href="#resultat-des-tests-reporting">Résultat des tests (reporting)</a></li><li><a href="#exemple-de-scenario-complexe">Exemple de scénario complexe</a></li><li><a href="#la-couche-metier-domaine">La couche métier (domaine)</a></li></ul><li><a href="#generation-des-relations">🧩 Génération des relations</a></li><ul><li><a href="#relation-101">Relation (1)/(0,1)</a></li><li><a href="#relation-01">Relation (0,*)/(1,*)</a></li><li><a href="#relation-reflexive-101">Relation réflexive (1)/(0,1)</a></li><li><a href="#relation-reflexive-01">Relation réflexive (0,*)/(1,*)</a></li><li><a href="#relation-bidirectionnelle-01">Relation bidirectionnelle (0,*)/(1,*)</a></li><li><a href="#relation-01-et-objets-metier">Relation (0,*)/(1,*) et objets métier</a></li><li><a href="#relations-swagger-ui">Relations : swagger-ui</a></li><li><a href="#relations-strategies-dexposition">Relations : stratégies d'exposition</a></li></ul><li><a href="#documentation-open-api">🔧 Documentation Open Api</a></li><ul><li><a href="#documentation-generale">Documentation générale</a></li><li><a href="#documentation-des-services">Documentation des services</a></li><li><a href="#documentation-pour-les-objets-serialises">Documentation pour les objets sérialisés</a></li><li><a href="#affichage-et-tests">Affichage et tests</a></li></ul><li><a href="#generation-avancee">📐 Génération avancée</a></li><ul><li><a href="#mise-a-disposition-de-lentity-manager">Mise à disposition de l'entity manager</a></li><li><a href="#utilisation-du-lazy-loading">Utilisation du lazy loading</a></li><li><a href="#utilisation-de-cascade">Utilisation de cascade</a></li><li><a href="#utilisation-des-transactions">Utilisation des transactions</a></li><li><a href="#utilisation-de-lheritage">Utilisation de l'héritage</a></li><li><a href="#exemple-de-modelisation-avancee">Exemple de modélisation avancée</a></li><li><a href="#renvoie-dentites-partielles">Renvoie d'entités partielles</a></li><li><a href="#domaine-et-persistances">Domaine et persistances.</a></li><li><a href="#mise-en-place-dun-service-pagine">Mise en place d'un service paginé</a></li><li><a href="#mise-en-place-du-circuit-breaker">Mise en place du "circuit-breaker"</a></li><li><a href="#mise-en-place-des-traitements-asynchrones">Mise en place des traitements asynchrones</a></li><li><a href="#mise-en-place-du-stockage-s3">Mise en place du stockage S3</a></li><li><a href="#protocoles-horodatage-signature">Protocoles horodatage / signature</a></li><li><a href="#mise-en-place-de-lhorodatage">Mise en place de l'horodatage</a></li><li><a href="#mise-en-place-des-signatures">Mise en place des signatures</a></li><li><a href="#mise-en-place-de-stomp-push">Mise en place de Stomp (Push)</a></li><li><a href="#mise-en-place-dun-service-custom">Mise en place d'un service custom</a></li><li><a href="#controle-disolation-des-donnees">Contrôle d'isolation des données</a></li><li><a href="#audit-des-services-et-de-lauthentification">Audit des services et de l'authentification</a></li></ul><li><a href="#validation-de-la-modelisation">✔️ Validation de la modélisation</a></li><li><a href="#deploiement-de-lapplication">📦 Déploiement de l'application</a></li></ul><li><a href="#cas-projet-client">📁 Cas projet client</a></li><li><a href="#cas-projet-client-springboot_3">📁 Cas projet client (SpringBoot)</a></li><ul><li><a href="#webclient">WebClient</a></li><li><a href="#recuperation-du-fichier-swagger">Récupération du fichier Swagger</a></li><li><a href="#modelisation_4">Modélisation</a></li><li><a href="#generation_5">Génération</a></li><li><a href="#tests_3">Tests</a></li><li><a href="#deploiement">Déploiement</a></li></ul><li><a href="#cas-projet-client-react_3">📁 Cas projet client (React)</a></li><ul><li><a href="#axios">Axios</a></li><li><a href="#modelisation_5">Modélisation</a></li><li><a href="#generation_6">Génération</a></li><li><a href="#deploiement_1">Déploiement</a></li></ul><li><a href="#problemes-courants-et-resolution">❓ Problèmes Courants et Résolution</a></li><li><a href="#annexes">📎 Annexes</a></li><ul><li><a href="#metadonnees-disponibles">Métadonnées disponibles</a></li><li><a href="#exemples-de-metadonnees">Exemples de métadonnées</a></li><li><a href="#regles-de-validation">Règles de validation</a></li><li><a href="#metadonnees-sso">Métadonnées SSO</a></li><li><a href="#exemple-configuration-sso">Exemple configuration SSO</a></li></ul></ul></nav>
 </body>
 </html>
