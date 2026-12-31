@@ -54,6 +54,14 @@
 [query public isBatchService(s : soa::Service) : Boolean = s.kind = soa::InterfaceKind::required 
   and s.synchronization = soa::SynchronizationKind::asynchronous/]
 
+[comment vérifie si le service aura besoin du service interne d'horodatage pour les documents./]
+[query public isTimestampService(s : soa::Service) : Boolean = s.isS3Service() and not s.operations()
+  ->select(o | o.has_metaS3Timestamp())->isEmpty()/]
+  
+[comment vérifie si le service aura besoin du service interne de signature pour les documents./]
+[query public isSignatureService(s : soa::Service) : Boolean = s.isS3Service() and not s.operations()
+  ->select(o | o.has_metaS3Signature())->isEmpty()/]
+
 [comment vérifie si le service est un service de type custom (implémentation libre)./]
 [query public isCustomService(s : soa::Service) : Boolean = s.is_metaCustom()/]
 

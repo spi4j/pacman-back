@@ -120,14 +120,46 @@
 [comment retourne le nom pour l'implémentation de la classe d'erreur spécialisée pour l'authentification (http - apikey)./]
 [query public nameClassRsAuthenticationEntryPointImpl(any : ecore::EObject) : String = (any.nameProject() + ' auth entry point').apply_classDefault()/]
   
+[comment retourne le nom pour l'implémentation de la classe utilitaire pour les signatures et horodatage d'un document./]  
+[query public nameClassDocumentSignUtilsImpl(any : ecore::EObject) : String = (any.nameProject() + '  document sign utils').apply_classDefault()/]
+  
+[comment retourne le nom pour l'implémentation de la classe de récupération des propriétés pour les signatures d'un document./]  
+[query public nameClassDocumentSignPropertiesImpl(any : ecore::EObject) : String = (any.nameProject() + '  document sign properties').apply_classDefault()/]
+  
+[comment retourne le nom pour l'implémentation du résultat d'horodatage d'un document./]
+[query public nameClassDocumentSignTimestampResultImpl(any : ecore::EObject) : String = (any.nameProject() + ' timestamp result').apply_classDefault()/]
+  
+[comment retourne le nom pour l'implémentation du résultat de signature d'un document./][query public nameClassDocumentSignResultImpl(any : ecore::EObject) : String = (any.nameProject() + ' signature result').apply_classDefault()/]
+  
+[comment retourne le nom pour l'interface du fournisseur de signature d'un document./]
+[query public nameClassDocumentSignProviderItf(any : ecore::EObject) : String = (any.nameProject() + ' signature provider').apply_classInterface()/]
+  
+[comment retourne le nom pour l'implémentation par défaut du fournisseur de signature d'un document./]
+[query public nameClassDocumentSignLocalProviderImpl(any : ecore::EObject) : String = (any.nameProject() + ' signature local provider').apply_classImplem()/]
+  
+[comment retourne le nom pour l'implémentation par défaut du fournisseur de signature d'un document./]
+[query public nameClassDocumentSignExternalProviderImpl(any : ecore::EObject) : String = (any.nameProject() + ' signature external provider').apply_classImplem()/]
+  
+[comment retourne le nom pour l'implémentation du service d'horodatage d'un document./]
+[query public nameClassDocumentSignTimestampServiceImpl(any : ecore::EObject) : String = (any.nameProject() + ' timestamp service').apply_classDefault()/]
+  
+[comment retourne le nom pour l'implémentation du chargeur du magasin PKCS#12 pour la signature d'un document./]
+[query public nameClassDocumentSignKeyLoaderImpl(any : ecore::EObject) : String = (any.nameProject() + ' key loader').apply_classDefault()/]
+  
+[comment retourne le nom pour l'implémentation du service de signature d'un document./]
+[query public nameClassDocumentSignServiceImpl(any : ecore::EObject) : String = (any.nameProject() + ' signature service').apply_classDefault()/]
+  
+[comment retourne le nom pour l'implémentation du service validation des certificats./]
+[query public nameClassDocumentSignValidationServiceImpl(any : ecore::EObject) : String = (any.nameProject() + ' certificate validation service').apply_classDefault()/]
+  
 [comment retourne le nom pour l'interface d'une classe de service soa (feature)./]  
-[query public nameClassServiceInItf(s : soa::Service) : String = (s.name() + s.suffixService()).apply_classInterface()/]  
+[query public nameClassServiceInItf(s : soa::Service) : String = (s.name() + s.suffixService()).apply_classInterface()/]
 
 [comment retourne le nom pour l'interface d'une classe de service soa (infra)./]  
-[query public nameClassServiceOutItf(s : soa::Service) : String = (s.name() + s.suffixInterfaceOut()).apply_classInterface()/]  
+[query public nameClassServiceOutItf(s : soa::Service) : String = (s.name() + s.suffixInterfaceOut()).apply_classInterface()/]
 
 [comment retourne le nom pour l'interface d'une classe de service soa crud (infra)./]  
-[query public nameClassServiceCrudOutItf(d : environment::DTO) : String = (d.name() + ' crud ' + d.suffixInterfaceOut()).apply_classInterface()/]  
+[query public nameClassServiceCrudOutItf(d : environment::DTO) : String = (d.name() + ' crud ' + d.suffixInterfaceOut()).apply_classInterface()/]
 
 [comment retourne le nom de la classe pour le stockage de l'avancement des traitements asynchrones (batchs)./]
 [query public nameClassOutBachExecutionRegistry(any : ecore::EObject) : String = (any.nameProject() + ' batch execution registry').apply_classDefault()/]
@@ -296,10 +328,10 @@
 [query public nameClassS3PropsImpl(any : ecore::EObject) : String = (any.get_projectName() + ' s3 properties').apply_classDefault()/] 
 
 [comment retourne le nom de l'implémentation pour "l'object request input" du storage S3./]
-[query public nameClassS3InputParamsImpl (any : ecore::EObject) : String = (any.nameProject() +' s3 in params').apply_classDefault()/]
+[query public nameClassS3InputParamsImpl (any : ecore::EObject) : String = (any.nameProject() +'s3 request content').apply_classDefault()/]
   
 [comment retourne le nom de l'implémentation pour "l'object request output" du storage S3./]
-[query public nameClassS3OutputParamImpl (any : ecore::EObject) : String = 'document content'.apply_classDefault()/]
+[query public nameClassS3OutputParamImpl (any : ecore::EObject) : String = 's3 document content'.apply_classDefault()/]
   
 [comment retourne le nom de l'implémentation pour adpater l'object request output" du storage S3 pour un service rest./]
 [query public nameClassS3HttpAdapterImpl (any : ecore::EObject) : String = (any.nameProject() + ' s3 http adapter').apply_classDefault()/]

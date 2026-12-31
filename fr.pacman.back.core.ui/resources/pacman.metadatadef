@@ -197,4 +197,12 @@
      title="PUSH_USER_NOTIFICATION"
      body="SERVICE : Notification à envoyer pour le service Push (utilisateur spécifique)"
      condition="aql:Sequence{'operation'}->includes(self.eClass().name.toLower())"/>
+     <metaDataDefinitions technicalid="_abugkPkrEfGN8veGovFw9Q"
+     title="STORAGE_TIMESTAMP"
+     body="DOCUMENT : Demande un horodatage pour le document"
+     condition="aql:Sequence{'operation'}->includes(self.eClass().name.toLower())"/>
+     <metaDataDefinitions technicalid="_FonbUAQeEfKO-8NSvyQ9_A"
+     title="STORAGE_SIGNATURE"
+     body="DOCUMENT : Demande une signature pour le document"
+     condition="aql:Sequence{'operation'}->includes(self.eClass().name.toLower())"/>
 </metadatadef:MetaDataDefinitions>

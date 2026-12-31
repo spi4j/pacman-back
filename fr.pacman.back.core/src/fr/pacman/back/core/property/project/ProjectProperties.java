@@ -52,6 +52,7 @@ public final class ProjectProperties extends PropertiesCategory {
 	public static final String c_project_rs_log = "project.rs.log.enabled";
 	public static final String c_project_rs_auth_log = "project.rs.auth.log.enabled";
 	public static final String c_project_rs_push = "project.rs.push.enabled";
+	public static final String c_project_rs_sign = "project.rs.sign.enabled";
 	public static final String c_project_validation_jkw = "project.validation.jkw.enabled";
 	public static final String c_project_apiReferencestrategy = "project.default.api.reference.strategy";
 
@@ -218,6 +219,9 @@ public final class ProjectProperties extends PropertiesCategory {
 
 				PacmanProperty.newConditional(c_project_rs_push, "false",
 						"Flag indiquant si le projet utilise des services de type push (non par défaut)"),
+
+				PacmanProperty.newConditional(c_project_rs_sign, "false",
+						"Flag indiquant si le projet utilise des services de type signature et horodatage (non par défaut)"),
 
 				PacmanProperty.newConditional(c_project_idor_control, "none",
 						"Flag indiquant si le projet ajoute un contrôle sur la cohérence des paramètres rest"),
@@ -389,6 +393,7 @@ public final class ProjectProperties extends PropertiesCategory {
 				updateProperty(p_pacmanProperties.get(c_project_idor_control));
 				updateProperty(p_pacmanProperties.get(c_tests_domain_enabled));
 				updateProperty(p_pacmanProperties.get(c_project_rs_push));
+				updateProperty(p_pacmanProperties.get(c_project_rs_sign));
 			}
 		}
 	}
@@ -633,6 +638,10 @@ public final class ProjectProperties extends PropertiesCategory {
 
 	public static final Boolean get_useRsPush(Object p_object) {
 		return Boolean.valueOf(PropertiesHandler.getProperty(c_project_rs_push));
+	}
+
+	public static final Boolean get_useRsSign(Object p_object) {
+		return Boolean.valueOf(PropertiesHandler.getProperty(c_project_rs_sign));
 	}
 
 	public static final Boolean get_useConfigFilesSpi4jFrwk(Object p_object) {

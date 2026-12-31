@@ -35,6 +35,8 @@
 [query public versionOkhttp3(any : ecore::EObject) : String = '4.12.0'/]
 [query public versionKarate(any : ecore::EObject) : String = '2.1.2'/]
 [query public versionJwt(any : ecore::EObject) : String = '0.12.7'/]
+[query public versionTika(any : ecore::EObject) : String = '4.2.0'/]
+[query public versionBoundyCastle(any : ecore::EObject) : String = '1.85'/]  
 [query public versionJacksonAnnotation(any : ecore::EObject) : String = '2.22'/]
  
 [comment query public spi4jVersion(any : eoecore::EObject) : String = ''/]  

@@ -320,6 +320,18 @@
               <scope>runtime</scope>
             </dependency>
           [/if]
+          [if (any.get_useRsSign())]
+            <dependency>
+              <groupId>org.apache.tika</groupId>
+              <artifactId>tika-core</artifactId>
+              <version>[any.versionTika()/]</version>
+            </dependency>
+            <dependency>
+              <groupId>org.bouncycastle</groupId>
+              <artifactId>bcpkix-jdk18on</artifactId>
+              <version>[any.versionBoundyCastle()/]</version>
+            </dependency>
+          [/if]
           <!--
           [protected ('dependencies'.protectedId()) startTagPrefix('// ') endTagPrefix('// ')]
             -->

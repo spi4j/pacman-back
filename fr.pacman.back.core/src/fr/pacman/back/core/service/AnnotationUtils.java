@@ -253,6 +253,14 @@ public final class AnnotationUtils {
 		return is_annotationExists(p_object, AnnotationEnum.S3_RETENTION);
 	}
 
+	public static boolean has_metaS3Timestamp(final ObeoDSMObject p_object) {
+		return is_annotationExists(p_object, AnnotationEnum.S3_TIMESTAMP);
+	}
+	
+	public static boolean has_metaS3Signature(final ObeoDSMObject p_object) {
+		return is_annotationExists(p_object, AnnotationEnum.S3_SIGNATURE);
+	}
+
 	public static boolean has_metaComputed(final ObeoDSMObject p_object) {
 		return is_annotationExists(p_object, AnnotationEnum.COMPUTED);
 	}
@@ -260,11 +268,11 @@ public final class AnnotationUtils {
 	public static boolean has_metaPushGlobalNotification(final ObeoDSMObject p_object) {
 		return is_annotationExists(p_object, AnnotationEnum.PUSH_GLOBAL_NOTIFICATION);
 	}
-	
+
 	public static boolean has_metaPushServiceNotification(final ObeoDSMObject p_object) {
 		return is_annotationExists(p_object, AnnotationEnum.PUSH_SERVICE_NOTIFICATION);
 	}
-	
+
 	public static boolean has_metaPushUserNotification(final ObeoDSMObject p_object) {
 		return is_annotationExists(p_object, AnnotationEnum.PUSH_USER_NOTIFICATION);
 	}
@@ -356,11 +364,11 @@ public final class AnnotationUtils {
 	public static String get_metaPushGlobalNotification(final ObeoDSMObject p_object) {
 		return get_annotationBody(p_object, AnnotationEnum.PUSH_GLOBAL_NOTIFICATION);
 	}
-	
+
 	public static String get_metaPushServiceNotification(final ObeoDSMObject p_object) {
 		return get_annotationBody(p_object, AnnotationEnum.PUSH_SERVICE_NOTIFICATION);
 	}
-	
+
 	public static String get_metaPushUserNotification(final ObeoDSMObject p_object) {
 		return get_annotationBody(p_object, AnnotationEnum.PUSH_USER_NOTIFICATION);
 	}

@@ -150,71 +150,81 @@
              <groupId>org.postgresql</groupId>
              <artifactId>postgresql</artifactId>
           </dependency>
-    	[/if]
-    	[if (any.get_dataBasesNames().toLower().index('mysql') != -1)]
-    	  <dependency>
-    	     <groupId>mysql</groupId>
-    	     <artifactId>mysql-connector-java</artifactId>
-    	  </dependency>
-    	[/if]
-    	[if (any.get_dataBasesNames().toLower().index('mariadb') != -1)]
-    	  <dependency>
-    	     <groupId>org.mariadb.jdbc</groupId>
-    	     <artifactId>mariadb-java-client</artifactId>
-    	  </dependency>
-    	[/if]
-    	[if (any.get_dataBasesNames().toLower().index('oracle-') != -1)]
-    	  <dependency>
+        [/if]
+        [if (any.get_dataBasesNames().toLower().index('mysql') != -1)]
+          <dependency>
+             <groupId>mysql</groupId>
+             <artifactId>mysql-connector-java</artifactId>
+          </dependency>
+        [/if]
+        [if (any.get_dataBasesNames().toLower().index('mariadb') != -1)]
+          <dependency>
+             <groupId>org.mariadb.jdbc</groupId>
+             <artifactId>mariadb-java-client</artifactId>
+          </dependency>
+        [/if]
+        [if (any.get_dataBasesNames().toLower().index('oracle-') != -1)]
+          <dependency>
              <groupId>com.oracle</groupId>
              <artifactId>ojdbc7</artifactId>
-    	  </dependency>
-    	[/if]
-    	[if (any.get_dataBasesNames().toLower().index('oracle+') != -1)]
-    	  <dependency>
+          </dependency>
+        [/if]
+        [if (any.get_dataBasesNames().toLower().index('oracle+') != -1)]
+          <dependency>
              <groupId>com.oracle.database.jdbc</groupId>
              <artifactId>ojdbc8</artifactId>
-    	  </dependency>
-    	[/if]
-    	[if (any.is_rsSSOAuthEnabled())]
-    	  <!-- Utilisation librairie SSO pour Authentification -->
-    	  <dependency>
-    	     <groupId>fr.dga</groupId>
-    	     <artifactId>dga-sso-mindefconnect-spring-boot-starter</artifactId>
-    	  </dependency>
-    	[/if]
-    	<!-- Peuplement des mocks -->
-    	<dependency>
-    	   <groupId>net.datafaker</groupId>
-    	   <artifactId>datafaker</artifactId>
-    	</dependency>
-    	<!-- (à voir si demande génération war et non jar..)
-    	<dependency>
-    	   <groupId>org.springframework.boot</groupId>
-    	   <artifactId>spring-boot-starter-tomcat</artifactId>
-    	   <scope>provided</scope>
-    	</dependency>
-    	-->
-    	[if (any.isRsIdorLessCtrlEnabled())]
-    	  <!-- Utilisé pour idor jwt (décodage du jeton) --> 
-    	  <dependency>
-    	    <groupId>io.jsonwebtoken</groupId>
-    	    <artifactId>jjwt-api</artifactId>
-    	   </dependency>
-    	  <dependency>
-    	    <groupId>io.jsonwebtoken</groupId>
-    	    <artifactId>jjwt-impl</artifactId>
-    	  </dependency>
-    	  <dependency>
-    	    <groupId>io.jsonwebtoken</groupId>
-    	    <artifactId>jjwt-jackson</artifactId>
-    	  </dependency>
-    	[/if]
-    	<!--
-    	[protected ('dependencies'.protectedId()) startTagPrefix('// ') endTagPrefix('// ')]
+          </dependency>
+        [/if]
+        [if (any.is_rsSSOAuthEnabled())]
+          <!-- Utilisation librairie SSO pour Authentification -->
+          <dependency>
+             <groupId>fr.dga</groupId>
+             <artifactId>dga-sso-mindefconnect-spring-boot-starter</artifactId>
+          </dependency>
+        [/if]
+        <!-- Peuplement des mocks -->
+        <dependency>
+           <groupId>net.datafaker</groupId>
+           <artifactId>datafaker</artifactId>
+        </dependency>
+        <!-- (à voir si demande génération war et non jar..)
+        <dependency>
+          <groupId>org.springframework.boot</groupId>
+           <artifactId>spring-boot-starter-tomcat</artifactId>
+           <scope>provided</scope>
+        </dependency>
+        -->
+        [if (any.isRsIdorLessCtrlEnabled())]
+          <!-- Utilisé pour idor jwt (décodage du jeton) --> 
+          <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+           </dependency>
+           <dependency>
+             <groupId>io.jsonwebtoken</groupId>
+             <artifactId>jjwt-impl</artifactId>
+          </dependency>
+          <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+          </dependency>
+        [/if]
+        [if (any.get_useRsSign())]
+          <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-core</artifactId>
+          </dependency>
+          <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcpkix-jdk18on</artifactId>
+          </dependency>
+        [/if]
+        <!--
+        [protected ('dependencies'.protectedId()) startTagPrefix('// ') endTagPrefix('// ')]
           -->
           <!--
-    	[/protected]
-    	-->
+       [/protected]
+       -->
     </dependencies>
     
     <build>
@@ -1613,8 +1623,8 @@
   s3.secret-key=minioadmin
   # Conteneur logique (comme un dossier racine).
   s3.bucket=documents
-  # Active le versionning pour les documents
-  s3.version.enabled=false
+  # Active le versionning pour les documents.
+  s3.version-enabled=false
   
   [if (any.isRsIdorLessCtrlEnabled())]
     # ----------------------------------------------------------------------------------------------
@@ -1638,6 +1648,55 @@
     push.stomp.user-prefix=/user
     # Configuration du service de push.
     push.stomp.notification-destination=/topic/notifications
+  [/if]
+  
+  [if (any.get_useRsSign())]
+    # ----------------------------------------------------------------------------------------------
+    # HORODATAGE ET SIGNATURE ELECTRONIQUE.
+    # ----------------------------------------------------------------------------------------------  
+    # Algorithme de calcul des empreintes cryptographiques.
+    sign.hash-algorithm=SHA-256
+    # Identifiant du fournisseur d'horodatage utilisé.
+    sign.timestamp-provider=
+    # Adresse du service d'horodatage.
+    sign.timestamp-url=
+    # Identifiant utilisé pour l'authentification auprès du fournisseur.
+    sign.timestamp-username=
+    # Mot de passe utilisé pour l'authentification auprès du fournisseur.
+    sign.timestamp-password=
+    # Identifiant du fournisseur de signature électronique utilisé.
+    sign.signature-provider=
+    # Adresse du service de signature électronique.
+    sign.signature-url=
+    # Identifiant utilisé pour l'authentification auprès du fournisseur.
+    sign.signature-username=
+    # Mot de passe utilisé pour l'authentification auprès du fournisseur.
+    sign.signature-password=
+    # Délai maximal d'établissement d'une connexion avec un fournisseur (en secondes).
+    sign.connection-timeout=10
+    # Délai maximal d'attente d'une réponse d'un fournisseur (en secondes).
+    sign.read-timeout=60
+    # Active la validation des signatures électroniques.
+    sign.validation-enabled=true
+    # Active la vérification des informations de révocation des certificats.
+    sign.validation-revocation-enabled=true
+    # Active la récupération des informations nécessaires à la validation à long terme.
+    sign.validation-extended-enabled=true
+    # Active la conservation des éléments de preuve des opérations de signature.
+    sign.evidence-enabled=true
+    # Source des informations cryptographiques (PKCS12 ou VAULT).
+    sign.signature-key-source=PKCS12
+    # Chemin du fichier contenant le certificat et la clé privée.
+    sign.signature-keystore-location=
+    # Type de magasin de clés utilisé.
+    sign.signature-keystore-type=PKCS12
+    # Mot de passe du magasin de clés.
+    sign.signature-keystore-password=
+    # Alias de la clé privée dans le magasin de clés.
+    sign.signature-key-alias=
+    # Mot de passe de la clé privée.
+    sign.signature-key-password=
+    
   [/if]
   
   # ----------------------------------------------------------------------------------------------
@@ -3418,7 +3477,7 @@
       * 
       * @return la clé d'accès
       */
-      public String ['access key'.apply_methodGet()/]() {
+      public String getAccessKey() {
         return [any.prefixAffectation()/]accessKey;
       }
       
@@ -3427,7 +3486,7 @@
       * 
       * @param ['access key'.apply_parameterMethodClassicIn()/] la clé d'accès
       */
-      public void ['access key'.apply_methodSet()/](final String ['access key'.apply_parameterMethodClassicIn()/]) {
+      public void setAccessKey(final String ['access key'.apply_parameterMethodClassicIn()/]) {
         [any.prefixAffectation()/]accessKey = ['access key'.apply_parameterMethodClassicIn()/];
       }
       
@@ -3436,7 +3495,7 @@
       * 
       * @return la clé secrète
       */
-      public String ['secret key'.apply_methodGet()/]() {
+      public String getSecretKey() {
         return [any.prefixAffectation()/]secretKey;
       }
       
@@ -3445,7 +3504,7 @@
       * 
       * @param ['secret key'.apply_parameterMethodClassicIn()/] la clé secrète
       */
-      public void ['secret key'.apply_methodSet()/](final String ['secret key'.apply_parameterMethodClassicIn()/]) {
+      public void setSecretKey(final String ['secret key'.apply_parameterMethodClassicIn()/]) {
        [any.prefixAffectation()/]secretKey = ['secret key'.apply_parameterMethodClassicIn()/];
       }
       
@@ -3454,7 +3513,7 @@
       * 
       * @return le nom du bucket
       */
-      public String ['bucket'.apply_methodGet()/]() {
+      public String getBucket() {
         return [any.prefixAffectation()/]bucket;
       }
       
@@ -3463,7 +3522,7 @@
       * 
       * @param ['bucket'.apply_parameterMethodClassicIn()/] le nom du bucket
       */
-      public void ['bucket'.apply_methodSet()/](String ['bucket'.apply_parameterMethodClassicIn()/]) {
+      public void setBucket(String ['bucket'.apply_parameterMethodClassicIn()/]) {
         [any.prefixAffectation()/]bucket = ['bucket'.apply_parameterMethodClassicIn()/];
       }
       
@@ -3472,7 +3531,7 @@
        * 
        * @return l'activation du versionning
        */
-       public boolean ['is version enabled'.apply_methodDefault()/]() {
+       public boolean isVersionEnabled() {
          return [any.prefixAffectation()/]versionEnabled;
        }
        
@@ -3481,8 +3540,8 @@
        * 
        * @param ['version'.apply_parameterMethodClassicIn()/] active ou désactive le versionning.
        */
-       public void ['version enabled'.apply_methodSet()/](boolean ['versionEnabled'.apply_parameterMethodClassicIn()/]) {
-         [any.prefixAffectation()/]versionEnabled = ['versionEnabled'.apply_parameterMethodClassicIn()/];
+       public void setVersionEnabled(boolean ['version enabled'.apply_parameterMethodClassicIn()/]) {
+         [any.prefixAffectation()/]versionEnabled = ['version enabled'.apply_parameterMethodClassicIn()/];
        }
   }
 [/template]
@@ -3657,14 +3716,14 @@
               
               if ([any.prefixAffectation()/]['current client'.apply_attributeStatic()/] == null) {
               [any.prefixAffectation()/]['current client'.apply_attributeStatic()/] = MinioClient.builder()
-                 .endpoint(['props'.apply_attributeFinal()/].['url'.apply_methodGet()/]())
-                 .credentials(['props'.apply_attributeFinal()/].['access key'.apply_methodGet()/](), 
-                 ['props'.apply_attributeFinal()/].['secret key'.apply_methodGet()/]()).build();
+                 .endpoint(['props'.apply_attributeFinal()/].getUrl())
+                 .credentials(['props'.apply_attributeFinal()/].getAccessKey(), 
+                 ['props'.apply_attributeFinal()/].getSecretKey()).build();
               }
               return [any.prefixAffectation()/]['current client'.apply_attributeStatic()/];
                  
               // return MinioClient.builder()
-              //   .endpoint(['props'.apply_attributeFinal()/].['url'.apply_methodGet()/]())
+              //   .endpoint(['props'.apply_attributeFinal()/].getUrl())
               //   .credentials(['creds'.apply_variableDefault()/].['access key'.apply_attributeDefault()/], 
               //   ['creds'.apply_variableDefault()/].['secret key'.apply_attributeDefault()/]).build();
                  
@@ -3864,8 +3923,8 @@
           // Remplacer par appel réel (Keycloak / STS / MinIO)
           [protected ('sso'.protectedId()) startTagPrefix('// ') endTagPrefix('// ')]
           
-            String ['access key'.apply_variableDefault()/] = [any.prefixAffectation()/]['props'.apply_attributeFinal()/].['access key'.apply_methodGet()/]();
-            String ['secret key'.apply_variableDefault()/] = [any.prefixAffectation()/]['props'.apply_attributeFinal()/].['secretKey'.apply_methodGet()/]();
+            String ['access key'.apply_variableDefault()/] = [any.prefixAffectation()/]['props'.apply_attributeFinal()/].getAccessKey();
+            String ['secret key'.apply_variableDefault()/] = [any.prefixAffectation()/]['props'.apply_attributeFinal()/].getSecretKey();
             Instant ['expiration'.apply_variableDefault()/] = Instant.now().plusSeconds(3600);
           
           [/protected]
@@ -3935,18 +3994,18 @@
              MinioClient ['client'.apply_variableDefault()/] = ['factory'.apply_parameterMethodClassicIn()/].getClient();
              boolean ['exists'.apply_variableDefault()/] = ['client'.apply_variableDefault()/].bucketExists(
                 BucketExistsArgs.builder()
-                     .bucket([any.prefixAffectation()/]['props'.apply_attributeFinal()/].['bucket'.apply_methodGet()/]())
+                     .bucket([any.prefixAffectation()/]['props'.apply_attributeFinal()/].getBucket())
                      .build());
              if (!['exists'.apply_variableDefault()/]) {
                 ['client'.apply_variableDefault()/].makeBucket(
                      MakeBucketArgs.builder()
-                        .bucket([any.prefixAffectation()/]['props'.apply_attributeFinal()/].['bucket'.apply_methodGet()/]())
+                        .bucket([any.prefixAffectation()/]['props'.apply_attributeFinal()/].getBucket())
                         .objectLock(true)
                         .build());
              }
-             if ([any.prefixAffectation()/]['props'.apply_attributeFinal()/].['is version enabled'.apply_methodDefault()/]()) {
+             if ([any.prefixAffectation()/]['props'.apply_attributeFinal()/].isVersionEnabled()) {
                 ['client'.apply_variableDefault()/].setBucketVersioning(SetBucketVersioningArgs.builder()
-                   .bucket([any.prefixAffectation()/]['props'.apply_attributeFinal()/].['bucket'.apply_methodGet()/]())
+                   .bucket([any.prefixAffectation()/]['props'.apply_attributeFinal()/].getBucket())
                    .config(new VersioningConfiguration(VersioningConfiguration.Status.ENABLED, false))
                    .build());
              }
@@ -4305,6 +4364,2282 @@
   }
 [/template]
 
+[comment écriture de l'implémentation pour la validation des certificats (crl, ocsp)./]
+[template public documentSignValidationServiceImpl(any : ecore::EObject)]
+  [any.classHeader(any.namePackageSignatureBase())/]
+  
+  [any.defaultImports()/]
+  import java.io.ByteArrayInputStream;
+  import java.io.ByteArrayOutputStream;
+  import java.io.IOException;
+  import java.net.HttpURLConnection;
+  import java.net.InetAddress;
+  import java.net.URI;
+  import java.security.KeyStore;
+  import java.security.cert.CertPathBuilder;
+  import java.security.cert.CertPathValidator;
+  import java.security.cert.CertStore;
+  import java.security.cert.Certificate;
+  import java.security.cert.CertificateFactory;
+  import java.security.cert.CollectionCertStoreParameters;
+  import java.security.cert.PKIXBuilderParameters;
+  import java.security.cert.PKIXCertPathBuilderResult;
+  import java.security.cert.PKIXParameters;
+  import java.security.cert.PKIXRevocationChecker;
+  import java.security.cert.TrustAnchor;
+  import java.security.cert.X509CRL;
+  import java.security.cert.X509CRLEntry;
+  import java.security.cert.X509CertSelector;
+  import java.security.cert.X509Certificate;
+  import java.util.Date;
+  import java.util.zip.GZIPInputStream;
+  import javax.net.ssl.TrustManagerFactory;
+  import javax.net.ssl.X509TrustManager;
+  import org.bouncycastle.asn1.ASN1Null;
+  import org.bouncycastle.asn1.ASN1OctetString;
+  import org.bouncycastle.asn1.ASN1Primitive;
+  import org.bouncycastle.asn1.DERIA5String;
+  import org.bouncycastle.asn1.x509.AccessDescription;
+  import org.bouncycastle.asn1.x509.AuthorityInformationAccess;
+  import org.bouncycastle.asn1.x509.CRLDistPoint;
+  import org.bouncycastle.asn1.x509.DistributionPoint;
+  import org.bouncycastle.asn1.x509.DistributionPointName;
+  import org.bouncycastle.asn1.x509.Extension;
+  import org.bouncycastle.asn1.x509.GeneralName;
+  import org.bouncycastle.asn1.x509.GeneralNames;
+  import org.bouncycastle.cert.X509CertificateHolder;
+  import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
+  import org.bouncycastle.cert.jcajce.JcaX509CertificateHolder;
+  import org.bouncycastle.cert.ocsp.BasicOCSPResp;
+  import org.bouncycastle.cert.ocsp.CertificateID;
+  import org.bouncycastle.cert.ocsp.OCSPReq;
+  import org.bouncycastle.cert.ocsp.OCSPReqBuilder;
+  import org.bouncycastle.cert.ocsp.OCSPResp;
+  import org.bouncycastle.cert.ocsp.RespID;
+  import org.bouncycastle.cert.ocsp.RevokedStatus;
+  import org.bouncycastle.cert.ocsp.SingleResp;
+  import org.bouncycastle.cert.ocsp.jcajce.JcaCertificateID;
+  import org.bouncycastle.operator.DigestCalculator;
+  import org.bouncycastle.operator.DigestCalculatorProvider;
+  import org.bouncycastle.operator.jcajce.JcaContentVerifierProviderBuilder;
+  import org.bouncycastle.operator.jcajce.JcaDigestCalculatorProviderBuilder;
+  import org.springframework.stereotype.Service;
+  
+  @Service
+  public class [any.nameClassDocumentSignValidationServiceImpl()/] {
+    
+    ['Configuration du service de signature et d\'horodatage'.commentSingleLine()/]
+    private final [any.nameClassDocumentSignPropertiesImpl()/] ['properties'.apply_attributeFinal()/];
+    
+    ['Taille maximale autorisée pour le téléchargement d\'une preuve de révocation'.commentSingleLine()/]
+    private static final int ['max _revocation _response _size'.apply_attributeFinalStatic()/] = 16 * 1024 * 1024;
+    
+    /**
+    * Construit le service de validation des certificats.
+    *
+    * @param ['properties'.apply_parameterMethodClassicIn()/] la configuration du service
+    */
+    public [any.nameClassDocumentSignValidationServiceImpl()/](final [any.nameClassDocumentSignPropertiesImpl()/] ['properties'.apply_parameterMethodClassicIn()/]) {
+      [any.prefixAffectation()/]['properties'.apply_attributeFinal()/] = ['properties'.apply_parameterMethodClassicIn()/];
+    }
+    
+    /**
+    * Vérifie la chaîne de certification du certificat du fournisseur
+    * d'horodatage jusqu'à une autorité de confiance.
+    *
+    * Les certificats intermédiaires sont récupérés depuis le jeton.
+    * Les autorités de confiance proviennent du TrustStore par défaut
+    * de la JVM.
+    *
+    * @param ['certificate'.apply_parameterMethodClassicIn()/] le certificat du fournisseur d'horodatage
+    * @param ['available certificates'.apply_parameterMethodClassicIn()/] certificats disponibles pour construire le chemin
+    * @param ['validation date'.apply_parameterMethodClassicIn()/] date à laquelle la chaîne doit être validée
+    * @return  les preuves de révocation et les certificats de la chaîne
+    * @throws Exception si la chaîne de certification ne peut pas être validée
+    */
+    public ['revocation evidence'.apply_classDefault()/] ['validate certificate chain'.apply_methodDefault()/](
+         final X509Certificate ['certificate'.apply_parameterMethodClassicIn()/], final Collection<X509Certificate> ['available certificates'.apply_parameterMethodClassicIn()/]
+         , final Date ['validation date'.apply_parameterMethodClassicIn()/]) throws Exception {
+      
+      // Récupération des autorités de certification reconnues par la JVM.
+      Set<TrustAnchor> ['trust anchors'.apply_variableDefault()/] = new HashSet<>();
+      TrustManagerFactory ['trust manager factory'.apply_variableDefault()/] = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+      ['trust manager factory'.apply_variableDefault()/].init((KeyStore) null);
+      for (var ['trust manager'.apply_variableDefault()/] : ['trust manager factory'.apply_variableDefault()/].getTrustManagers()) {
+         if (['trust manager'.apply_variableDefault()/] instanceof X509TrustManager x509TrustManager) {
+            for (X509Certificate ['trusted certificate'.apply_variableDefault()/] : x509TrustManager.getAcceptedIssuers()) {
+                ['trust anchors'.apply_variableDefault()/].add(new TrustAnchor(['trusted certificate'.apply_variableDefault()/], null));
+            }
+         }
+      }
+      if (['trust anchors'.apply_variableDefault()/].isEmpty()) {
+         throw new IllegalStateException("Aucune autorité de confiance n'est disponible dans le TrustStore.");
+      }
+      
+      Collection<X509Certificate> ['certificates'.apply_variableDefault()/] = new ArrayList<>(['available certificates'.apply_parameterMethodClassicIn()/]);
+      
+      // Ajout du certificat TSA et des certificats intermédiaires.
+      CertStore ['cert store'.apply_variableDefault()/] = CertStore.getInstance("Collection"
+        , new CollectionCertStoreParameters(['certificates'.apply_variableDefault()/]));
+      X509CertSelector ['selector'.apply_variableDefault()/] = new X509CertSelector();
+      ['selector'.apply_variableDefault()/].setCertificate(['certificate'.apply_parameterMethodClassicIn()/]);
+      PKIXBuilderParameters ['parameters'.apply_variableDefault()/] = new PKIXBuilderParameters(['trust anchors'.apply_variableDefault()/]
+        , ['selector'.apply_variableDefault()/]);
+      ['parameters'.apply_variableDefault()/].setDate(['validation date'.apply_parameterMethodClassicIn()/]);
+      ['parameters'.apply_variableDefault()/].addCertStore(['cert store'.apply_variableDefault()/]);
+      
+      // La révocation sera vérifiée séparément, après construction du chemin.
+      ['parameters'.apply_variableDefault()/].setRevocationEnabled(false);
+      PKIXCertPathBuilderResult ['path result'.apply_variableDefault()/] = (PKIXCertPathBuilderResult) CertPathBuilder.getInstance("PKIX")
+         .build(['parameters'.apply_variableDefault()/]); 
+         
+      List<byte['['/][']'/]> ['certificate evidence'.apply_variableDefault()/] = new ArrayList<>();
+      for (Certificate ['path certificate'.apply_variableDefault()/] : ['path result'.apply_variableDefault()/].getCertPath().getCertificates()) {
+          ['certificate evidence'.apply_variableDefault()/].add(['path certificate'.apply_variableDefault()/].getEncoded());
+      }
+      
+      if (['path result'.apply_variableDefault()/].getTrustAnchor().getTrustedCert() != null) {
+          ['certificate evidence'.apply_variableDefault()/].add(['path result'.apply_variableDefault()/]
+          .getTrustAnchor().getTrustedCert().getEncoded());
+      }
+      
+      // Les preuves de révocation ne sont nécessaires que si cette vérification est activée.
+      if (![any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isValidationRevocationEnabled() 
+          && ![any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isValidationExtendedEnabled()) {
+          return new ['revocation evidence'.apply_classDefault()/](List.of(), List.of(), ['certificate evidence'.apply_variableDefault()/]);
+      }
+      List<byte['['/][']'/]> ['ocsp evidence'.apply_variableDefault()/] = new ArrayList<>();
+      List<byte['['/][']'/]> ['crl evidence'.apply_variableDefault()/] = new ArrayList<>();
+      Map<X509Certificate, byte['['/][']'/]> ['ocsp responses'.apply_variableDefault()/] = new HashMap<>();
+      List<X509CRL> ['crls'.apply_variableDefault()/] = new ArrayList<>();
+      List<? extends Certificate> ['path certificates'.apply_variableDefault()/] 
+         = ['path result'.apply_variableDefault()/].getCertPath().getCertificates();
+      
+      // Collecte des preuves pour chaque certificat du chemin.
+      for (int i = 0; i < ['path certificates'.apply_variableDefault()/].size(); i++) {
+          X509Certificate ['path certificate'.apply_variableDefault()/] = (X509Certificate) ['path certificates'.apply_variableDefault()/].get(i);
+          // Le certificat suivant dans le chemin est son émetteur.
+          // Pour le dernier certificat, l'émetteur est l'autorité de confiance.
+          X509Certificate ['issuer'.apply_variableDefault()/] = i + 1 < ['path certificates'.apply_variableDefault()/].size()
+            ? (X509Certificate) ['path certificates'.apply_variableDefault()/].get(i + 1)
+            : ['path result'.apply_variableDefault()/].getTrustAnchor().getTrustedCert();
+          if (['issuer'.apply_variableDefault()/] == null) {
+            throw new IllegalStateException("Impossible de déterminer l'émetteur du certificat "
+               + ['path certificate'.apply_variableDefault()/].getSubjectX500Principal() + ".");
+          }
+          boolean ['evidence found'.apply_variableDefault()/] = false;
+          // Récupération d'une réponse OCSP.
+          List<URI> ['ocsp urls'.apply_variableDefault()/] = ['ocsp urls'.apply_methodGet()/](['path certificate'.apply_variableDefault()/]);
+          if (!['ocsp urls'.apply_variableDefault()/].isEmpty()) {
+            byte['['/][']'/] ['request'.apply_variableDefault()/] = ['createOcspRequest'.apply_methodDefault()/]
+               (['path certificate'.apply_variableDefault()/], ['issuer'.apply_variableDefault()/]);
+               
+            for (URI ['url'.apply_variableDefault()/] : ['ocsp urls'.apply_variableDefault()/]) {
+                 byte['['/][']'/] ['response'.apply_variableDefault()/];
+                 try {
+                   ['response'.apply_variableDefault()/] = ['send ocsp request'.apply_methodDefault()/]
+                      (['url'.apply_variableDefault()/], ['request'.apply_variableDefault()/]);
+                 } catch (RuntimeException ['e'.apply_parameterMethodClassicIn()/]) {
+                    // Une erreur technique lors de la récupération ou de la vérification de la CRL
+                    // permet d'essayer une autre CRL ou une réponse OCSP.
+                    // Le contrôle de révocation est effectué hors du try/catch afin qu'une
+                    // révocation constatée ne soit pas ignorée.
+                   continue;
+                 }
+                 
+                 // Vérifie que la réponse concerne bien le certificat demandé
+                 // et que son statut est déclaré valide.
+                 ['parse ocsp response'.apply_methodDefault()/](['response'.apply_variableDefault()/]
+                    , ['path certificate'.apply_variableDefault()/], ['issuer'.apply_variableDefault()/]
+                    , ['validation date'.apply_variableDefault()/], [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isValidationRevocationEnabled()
+                    , ['crl evidence'.apply_variableDefault()/]);
+                    
+                 ['ocsp responses'.apply_variableDefault()/].put(['path certificate'.apply_variableDefault()/], ['response'.apply_variableDefault()/]);
+                 ['ocsp evidence'.apply_variableDefault()/].add(['response'.apply_variableDefault()/]);
+                 ['evidence found'.apply_variableDefault()/] = true;
+                 break;
+            }
+          }
+          
+          // Récupération des listes de révocation CRL.
+          List<URI> ['crl urls'.apply_variableDefault()/] = ['crl urls'.apply_methodGet()/](['path certificate'.apply_variableDefault()/]);
+          for (URI ['url'.apply_variableDefault()/] : ['crl urls'.apply_variableDefault()/]) {
+            byte['['/][']'/] ['content'.apply_variableDefault()/] = null;
+            X509CRL ['crl'.apply_variableDefault()/] = null;
+            try {
+                 ['content'.apply_variableDefault()/] = ['download crl'.apply_methodDefault()/](['url'.apply_variableDefault()/]);
+                 ['crl'.apply_variableDefault()/] = (X509CRL) CertificateFactory.getInstance("X.509")
+                    .generateCRL(new ByteArrayInputStream(['content'.apply_variableDefault()/]));
+                 
+                 ['crl'.apply_variableDefault()/].verify(['issuer'.apply_parameterMethodClassicIn()/].getPublicKey());
+                 if (!['crl'.apply_variableDefault()/].getIssuerX500Principal().equals(['issuer'.apply_parameterMethodClassicIn()/].getSubjectX500Principal())) {
+                     throw new IllegalStateException("La CRL n'a pas été émise par l'autorité attendue.");
+                 }
+                 
+                 if (['crl'.apply_variableDefault()/].getThisUpdate() == null || ['crl'.apply_variableDefault()/].getThisUpdate()
+                     .after(['validation date'.apply_variableDefault()/])) {
+                     throw new IllegalStateException("La CRL n'est pas encore applicable à la date de l'horodatage.");
+                 }
+                 if (['crl'.apply_variableDefault()/].getNextUpdate() != null && ['crl'.apply_variableDefault()/].getNextUpdate()
+                     .before(['validation date'.apply_variableDefault()/])) {
+                     throw new IllegalStateException("La CRL a expiré à la date de l'horodatage.");
+                 }
+            } catch (Exception ['e'.apply_parameterMethodClassicIn()/]) {
+                // Une erreur technique lors de la récupération ou de la vérification de la CRL
+                // permet d'essayer une autre CRL ou une réponse OCSP.
+                continue;
+            }
+            
+            if ([any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isValidationRevocationEnabled()) {
+                X509CRLEntry ['revoked entry'.apply_variableDefault()/] = ['crl'.apply_variableDefault()/]
+                    .getRevokedCertificate(['path certificate'.apply_variableDefault()/]);
+                if (['revoked entry'.apply_variableDefault()/] != null && !['revoked entry'.apply_variableDefault()/].getRevocationDate()
+                    .after(['validation date'.apply_variableDefault()/])) {
+                         throw new IllegalStateException("Le certificat était révoqué à la date de l'horodatage : "
+                         + ['path certificate'.apply_variableDefault()/].getSubjectX500Principal());
+                }
+            }
+            ['crls'.apply_variableDefault()/].add(['crl'.apply_variableDefault()/]);
+            ['crl evidence'.apply_variableDefault()/].add(['content'.apply_variableDefault()/]);
+            ['evidence found'.apply_variableDefault()/] = true;
+          }
+          
+          if (!['evidence found'.apply_variableDefault()/]) {
+             throw new IllegalStateException("Aucune preuve de révocation exploitable n'a été récupérée pour le "
+                + "certificat " + ['path certificate'.apply_variableDefault()/].getSubjectX500Principal() + ".");
+          }
+        }
+        
+        // Constitution d'un magasin contenant les certificats et les CRL collectées.
+        List<Object> ['validation objects'.apply_variableDefault()/] = new ArrayList<>(['certificates'.apply_variableDefault()/]);
+        ['validation objects'.apply_variableDefault()/].addAll(['crls'.apply_variableDefault()/]);
+        CertStore ['validation cert store'.apply_variableDefault()/] = CertStore.getInstance("Collection"
+          , new CollectionCertStoreParameters(['validation objects'.apply_variableDefault()/]));
+        
+        // Vérification effective de la révocation sur le chemin construit.
+        PKIXParameters ['validation parameters'.apply_variableDefault()/] = new PKIXParameters(['trust anchors'.apply_variableDefault()/]);
+        ['validation parameters'.apply_variableDefault()/].setDate(['validation date'.apply_parameterMethodClassicIn()/]);
+        ['validation parameters'.apply_variableDefault()/].addCertStore(['validation cert store'.apply_variableDefault()/]);
+        ['validation parameters'.apply_variableDefault()/].setRevocationEnabled(false);
+        
+        PKIXRevocationChecker ['revocation checker'.apply_variableDefault()/] = (PKIXRevocationChecker) CertPathValidator.getInstance("PKIX")
+           .getRevocationChecker();
+           
+        // Les CRL sont privilégiées. OCSP reste utilisable en solution de repli.
+        ['revocation checker'.apply_variableDefault()/].setOptions(Set.of(PKIXRevocationChecker.Option.PREFER_CRLS));
+        ['revocation checker'.apply_variableDefault()/].setOcspResponses(['ocsp responses'.apply_variableDefault()/]);
+        ['validation parameters'.apply_variableDefault()/].addCertPathChecker(['revocation checker'.apply_variableDefault()/]);
+        CertPathValidator.getInstance("PKIX").validate(['path result'.apply_variableDefault()/].getCertPath()
+          , ['validation parameters'.apply_variableDefault()/]);
+        return new ['revocation evidence'.apply_classDefault()/](['ocsp evidence'.apply_variableDefault()/]
+          , ['crl evidence'.apply_variableDefault()/], ['certificate evidence'.apply_variableDefault()/]);
+    }
+    
+    /**
+    * Récupère les adresses des services OCSP déclarées dans un certificat.
+    *
+    * Seules les adresses HTTP et HTTPS sont retenues.
+    *
+    * @param ['certificate'.apply_parameterMethodClassicIn()/] le certificat à examiner
+    * @return les adresses des services OCSP
+    */
+    private List<URI> ['ocsp urls'.apply_methodGet()/](final X509Certificate ['certificate'.apply_parameterMethodClassicIn()/]) {
+       
+       Set<URI> ['urls'.apply_variableDefault()/] = new LinkedHashSet<>();
+       byte['['/][']'/] ['extension'.apply_variableDefault()/] = getExtensionValue(['certificate'.apply_parameterMethodClassicIn()/]
+           , Extension.authorityInfoAccess.getId());
+       if (['extension'.apply_variableDefault()/] == null) {
+          return List.of();
+       }
+      
+       try {
+          AuthorityInformationAccess ['access'.apply_variableDefault()/] =
+                AuthorityInformationAccess.getInstance(ASN1Primitive.fromByteArray(['extension'.apply_variableDefault()/]));
+          for (AccessDescription ['description'.apply_variableDefault()/] : ['access'.apply_variableDefault()/].getAccessDescriptions()) {
+              if (AccessDescription.id_ad_ocsp.equals(['description'.apply_variableDefault()/].getAccessMethod())) {
+                ['add uri'.apply_methodDefault()/](['urls'.apply_variableDefault()/], ['description'.apply_variableDefault()/].getAccessLocation());
+            }
+          }
+       } catch (IOException | IllegalArgumentException  ['e'.apply_parameterMethodClassicIn()/]) {
+          throw new IllegalStateException("Impossible de lire les adresses OCSP du certificat.", ['e'.apply_parameterMethodClassicIn()/]);
+       }
+       return List.copyOf(['urls'.apply_variableDefault()/]);
+    }
+    
+    /**
+    * Récupère les adresses des points de distribution CRL déclarés dans un certificat.
+    *
+    * Seules les adresses HTTP et HTTPS sont retenues.
+    *
+    * @param ['certificate'.apply_parameterMethodClassicIn()/] le certificat à examiner
+    * @return les adresses des points de distribution CRL
+    */
+    private List<URI> ['crl urls'.apply_methodGet()/](final X509Certificate ['certificate'.apply_parameterMethodClassicIn()/]) {
+      
+      Set<URI> ['urls'.apply_variableDefault()/] = new LinkedHashSet<>();
+      byte['['/][']'/] ['extension'.apply_variableDefault()/] = getExtensionValue(['certificate'.apply_parameterMethodClassicIn()/]
+        , Extension.cRLDistributionPoints.getId());
+       
+      if (['extension'.apply_variableDefault()/] == null) {
+        return List.of();
+      }
+      
+      try {
+        CRLDistPoint ['distribution points'.apply_variableDefault()/] = CRLDistPoint.getInstance(ASN1Primitive.fromByteArray(['extension'.apply_variableDefault()/]));
+        for (DistributionPoint ['point'.apply_variableDefault()/] : ['distribution points'.apply_variableDefault()/].getDistributionPoints()) {
+            DistributionPointName ['name'.apply_variableDefault()/] = ['point'.apply_variableDefault()/].getDistributionPoint();
+            if (['name'.apply_variableDefault()/] != null && ['name'.apply_variableDefault()/].getType() == DistributionPointName.FULL_NAME) {
+                GeneralNames ['general names'.apply_variableDefault()/] = GeneralNames.getInstance(['name'.apply_variableDefault()/].getName());
+                for (GeneralName ['general name'.apply_variableDefault()/] : ['general names'.apply_variableDefault()/].getNames()) {
+                    ['add uri'.apply_methodDefault()/](['urls'.apply_variableDefault()/], ['general name'.apply_variableDefault()/]);
+                }
+            }
+        }
+      } catch (IOException | IllegalArgumentException ['e'.apply_parameterMethodClassicIn()/]) {
+        throw new IllegalStateException("Impossible de lire les points de distribution CRL du certificat."
+           , ['e'.apply_parameterMethodClassicIn()/]);
+      }
+      return List.copyOf(['urls'.apply_variableDefault()/]);
+    }
+    
+    /**
+    * Extrait le contenu d'une extension X.509.
+    *
+    * @param ['certificate'.apply_parameterMethodClassicIn()/] le certificat concerné
+    * @param ['oid'.apply_parameterMethodClassicIn()/]         l'identifiant de l'extension
+    * @return le contenu DER de l'extension, ou {@code null} si elle est absente
+    * @throws IllegalStateException si l'extension ne peut pas être décodée
+    */
+    private byte['['/][']'/] ['extension value'.apply_methodGet()/](final X509Certificate ['certificate'.apply_parameterMethodClassicIn()/]
+       , final String ['oid'.apply_parameterMethodClassicIn()/]) {
+       
+       byte['['/][']'/] ['value'.apply_variableDefault()/] = ['certificate'.apply_parameterMethodClassicIn()/]
+          .getExtensionValue(['oid'.apply_parameterMethodClassicIn()/]);
+       if (['value'.apply_variableDefault()/] == null) {
+          return null;
+       }
+       try {
+          return ASN1OctetString.getInstance(ASN1Primitive.fromByteArray(['value'.apply_variableDefault()/])).getOctets();
+       } catch (IOException | IllegalArgumentException ['e'.apply_parameterMethodClassicIn()/]) {
+          throw new IllegalStateException("Impossible de décoder l'extension X.509 " 
+            +  ['oid'.apply_parameterMethodClassicIn()/] + ".",  ['e'.apply_parameterMethodClassicIn()/]);
+       }
+    }
+    
+    /**
+    * Ajoute une adresse HTTP ou HTTPS à la collection lorsqu'elle est exploitable.
+    *
+    * @param ['urls'.apply_parameterMethodClassicIn()/]        collection des adresses à compléter
+    * @param ['general name'.apply_parameterMethodClassicIn()/] nom X.509 contenant éventuellement une URI
+    */
+    private void ['add uri'.apply_methodDefault()/](final Set<URI> ['urls'.apply_parameterMethodClassicIn()/]
+     , final GeneralName ['general name'.apply_parameterMethodClassicIn()/]) {
+    
+    if (['general name'.apply_parameterMethodClassicIn()/].getTagNo() != GeneralName.uniformResourceIdentifier) {
+        return;
+    }
+    String ['value'.apply_variableDefault()/] = DERIA5String.getInstance(['general name'.apply_parameterMethodClassicIn()/].getName()).getString();
+    try {
+        URI ['uri'.apply_variableDefault()/] = URI.create(['value'.apply_variableDefault()/]);
+        String ['scheme'.apply_variableDefault()/] = ['uri'.apply_variableDefault()/].getScheme();
+        if (['uri'.apply_variableDefault()/].isAbsolute() 
+            && ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(['scheme'.apply_variableDefault()/]))
+            && ['uri'.apply_variableDefault()/].getHost() != null) {
+            ['urls'.apply_parameterMethodClassicIn()/].add(['uri'.apply_variableDefault()/]);
+        }
+    } catch (IllegalArgumentException ['e'.apply_variableDefault()/]) {
+        // Une adresse mal formée n'est pas exploitable.
+    }}
+    
+    /**
+     * Télécharge une liste de révocation auprès du point de distribution indiqué.
+     *
+     * @param ['url'.apply_parameterMethodClassicIn()/] adresse du point de distribution CRL
+     * @return liste de révocation au format DER
+     */
+    private byte['['/][']'/] downloadCrl(final URI ['url'.apply_parameterMethodClassicIn()/]) {
+        return download(['url'.apply_parameterMethodClassicIn()/], "application/pkix-crl");
+    }
+    
+    /**
+     * Télécharge une ressource auprès d'un fournisseur de preuves.
+     *
+     * La taille maximale de la réponse est limitée, y compris lorsque le contenu
+     * est transmis avec une compression gzip.
+     *
+     * @param url    adresse de la ressource
+     * @param accept type de contenu attendu
+     * @return contenu binaire téléchargé
+     */
+    private byte['['/][']'/] ['download'.apply_methodDefault()/](final URI ['url'.apply_parameterMethodClassicIn()/], final String ['accept'.apply_parameterMethodClassicIn()/]) {
+        HttpURLConnection ['connection'.apply_variableDefault()/] = null;
+        try {
+            ['validate revocation url'.apply_methodDefault()/](['url'.apply_parameterMethodClassicIn()/]);
+            ['connection'.apply_variableDefault()/] = (HttpURLConnection) ['url'.apply_parameterMethodClassicIn()/].toURL().openConnection();
+            ['connection'.apply_variableDefault()/].setInstanceFollowRedirects(false);
+            ['connection'.apply_variableDefault()/].setRequestMethod("GET");
+            ['connection'.apply_variableDefault()/].setConnectTimeout([any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getConnectionTimeout() * 1000);
+            ['connection'.apply_variableDefault()/].setReadTimeout([any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getReadTimeout() * 1000);
+            ['connection'.apply_variableDefault()/].setRequestProperty("Accept", ['accept'.apply_parameterMethodClassicIn()/]);
+            ['connection'.apply_variableDefault()/].setRequestProperty("Accept-Encoding", "gzip");
+            
+            int ['status'.apply_variableDefault()/] = ['connection'.apply_variableDefault()/].getResponseCode();
+            if (['status'.apply_variableDefault()/] != HttpURLConnection.HTTP_OK) {
+                throw new IllegalStateException("Le téléchargement de la preuve a échoué. Code HTTP : " 
+                + ['status'.apply_variableDefault()/]);
+            }
+            
+            try (InputStream ['input'.apply_variableDefault()/] = "gzip".equalsIgnoreCase(
+                    ['connection'.apply_variableDefault()/].getContentEncoding())
+                            ? new GZIPInputStream(['connection'.apply_variableDefault()/].getInputStream())
+                            : ['connection'.apply_variableDefault()/].getInputStream();
+                ByteArrayOutputStream ['output'.apply_variableDefault()/] = new ByteArrayOutputStream()) {
+                byte['['/][']'/] ['buffer'.apply_variableDefault()/] = new byte['['/]8192[']'/];
+                int ['length'.apply_variableDefault()/];
+                int ['total length'.apply_variableDefault()/] = 0;
+                while ((['length'.apply_variableDefault()/] = ['input'.apply_variableDefault()/].read(['buffer'.apply_variableDefault()/])) != -1) {
+                    ['total length'.apply_variableDefault()/] += ['length'.apply_variableDefault()/];
+                    if (['total length'.apply_variableDefault()/] > ['max _revocation _response _size'.apply_attributeFinalStatic()/]) {
+                        throw new IllegalStateException("La taille décompressée de la preuve dépasse la limite autorisée.");
+                    }
+                    ['output'.apply_variableDefault()/].write(['buffer'.apply_variableDefault()/], 0, ['length'.apply_variableDefault()/]);
+                }
+                return ['output'.apply_variableDefault()/].toByteArray();
+            }
+        } catch (IOException ['e'.apply_parameterMethodClassicIn()/]) {
+            throw new IllegalStateException("Impossible de télécharger la preuve depuis " 
+               + ['url'.apply_parameterMethodClassicIn()/] + ".", ['e'.apply_parameterMethodClassicIn()/]);
+        } finally {
+            if (['connection'.apply_variableDefault()/] != null) {
+                ['connection'.apply_variableDefault()/].disconnect();
+            }
+        }
+    }
+    
+    /**
+     * Construit une requête OCSP pour vérifier le statut d'un certificat.
+     *
+     * @param ['certificate'.apply_parameterMethodClassicIn()/] certificat dont le statut doit être vérifié
+     * @param ['issuer'.apply_parameterMethodClassicIn()/]      certificat de l'autorité ayant délivré le certificat
+     * @return requête OCSP encodée au format DER
+     */
+    private byte['['/][']'/] ['create ocsp request'.apply_methodDefault()/]( final X509Certificate ['certificate'.apply_parameterMethodClassicIn()/], 
+        final X509Certificate ['issuer'.apply_parameterMethodClassicIn()/]) 
+    {
+        try {
+            DigestCalculatorProvider ['digest provider'.apply_variableDefault()/] = new JcaDigestCalculatorProviderBuilder().build();
+            DigestCalculator ['digest calculator'.apply_variableDefault()/] = ['digest provider'.apply_variableDefault()/].get(CertificateID.HASH_SHA1);
+            CertificateID ['certificate id'.apply_variableDefault()/] = new JcaCertificateID(['digest calculator'.apply_variableDefault()/]
+               , ['issuer'.apply_parameterMethodClassicIn()/], ['certificate'.apply_parameterMethodClassicIn()/].getSerialNumber());
+            OCSPReqBuilder ['request builder'.apply_variableDefault()/] = new OCSPReqBuilder();
+            ['request builder'.apply_variableDefault()/].addRequest(['certificate id'.apply_variableDefault()/]);
+            OCSPReq ['request'.apply_variableDefault()/] = ['request builder'.apply_variableDefault()/].build();
+            return ['request'.apply_variableDefault()/].getEncoded();
+        } catch (Exception ['e'.apply_parameterMethodClassicIn()/]) {
+            throw new IllegalStateException("Impossible de construire la requête OCSP."
+              , ['e'.apply_parameterMethodClassicIn()/]);
+        }
+    }
+    
+    /**
+     * Envoie une requête OCSP et récupère la réponse du serveur.
+     *
+     * @param ['url'.apply_parameterMethodClassicIn()/]     adresse du service OCSP
+     * @param ['request'.apply_parameterMethodClassicIn()/] requête OCSP encodée au format DER
+     * @return réponse OCSP brute au format DER
+     */
+    private byte['['/][']'/] ['send ocsp request'.apply_methodDefault()/](final URI ['url'.apply_parameterMethodClassicIn()/]
+      , final byte['['/][']'/] ['request'.apply_parameterMethodClassicIn()/]) 
+    {
+        HttpURLConnection ['connection'.apply_variableDefault()/] = null;
+        try {
+            ['validate revocation url'.apply_methodDefault()/](['url'.apply_parameterMethodClassicIn()/]);
+            ['connection'.apply_variableDefault()/] = (HttpURLConnection) ['url'.apply_parameterMethodClassicIn()/].toURL().openConnection();
+            ['connection'.apply_variableDefault()/].setInstanceFollowRedirects(false);
+            ['connection'.apply_variableDefault()/].setRequestMethod("POST");
+            ['connection'.apply_variableDefault()/].setConnectTimeout([any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getConnectionTimeout() * 1000);
+            ['connection'.apply_variableDefault()/].setReadTimeout([any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getReadTimeout() * 1000);
+            ['connection'.apply_variableDefault()/].setDoOutput(true);
+            ['connection'.apply_variableDefault()/].setRequestProperty("Content-Type", "application/ocsp-request");
+            ['connection'.apply_variableDefault()/].setRequestProperty("Accept", "application/ocsp-response");
+            ['connection'.apply_variableDefault()/].setFixedLengthStreamingMode(['request'.apply_parameterMethodClassicIn()/].length);
+            
+            try (var ['output'.apply_variableDefault()/] = ['connection'.apply_variableDefault()/].getOutputStream()) {
+                ['output'.apply_variableDefault()/].write(['request'.apply_parameterMethodClassicIn()/]);
+            }
+            
+            int ['status'.apply_variableDefault()/] = ['connection'.apply_variableDefault()/].getResponseCode();
+            if (['status'.apply_variableDefault()/] != HttpURLConnection.HTTP_OK) {
+                throw new IllegalStateException("Le service OCSP a retourné le code HTTP " + ['status'.apply_variableDefault()/] + "."); 
+            }
+            
+            int ['content length'.apply_variableDefault()/] = ['connection'.apply_variableDefault()/].getContentLength();
+            if (['content length'.apply_variableDefault()/] > ['max _revocation _response _size'.apply_attributeFinalStatic()/]) {
+                throw new IllegalStateException("La réponse OCSP dépasse la taille maximale autorisée.");
+            }
+            
+            try (InputStream ['input'.apply_variableDefault()/] = ['connection'.apply_variableDefault()/].getInputStream(); 
+                ByteArrayOutputStream ['output'.apply_variableDefault()/] = new ByteArrayOutputStream()) {
+                byte['['/][']'/] ['buffer'.apply_variableDefault()/] = new byte['['/]8192[']'/];
+                int ['length'.apply_variableDefault()/];
+                int ['total length'.apply_variableDefault()/] = 0;
+                while ((['length'.apply_variableDefault()/] = ['input'.apply_variableDefault()/].read(['buffer'.apply_variableDefault()/])) != -1) {
+                    ['total length'.apply_variableDefault()/] += ['length'.apply_variableDefault()/];
+                    if (['total length'.apply_variableDefault()/] > ['max _revocation _response _size'.apply_attributeFinalStatic()/]) {
+                        throw new IllegalStateException("La réponse OCSP dépasse la taille maximale autorisée.");
+                    }
+                    ['output'.apply_variableDefault()/].write(['buffer'.apply_variableDefault()/], 0, ['length'.apply_variableDefault()/]);
+                }
+                return ['output'.apply_variableDefault()/].toByteArray();
+            }
+        } catch (IOException ['e'.apply_parameterMethodClassicIn()/]) {
+            throw new IllegalStateException("Impossible de contacter le service OCSP " 
+             + ['url'.apply_parameterMethodClassicIn()/] + ".", ['e'.apply_parameterMethodClassicIn()/]);
+        } finally {
+            if (['connection'.apply_variableDefault()/] != null) {
+                ['connection'.apply_variableDefault()/].disconnect();
+            }
+        }
+    }
+    
+    /**
+     * Analyse une réponse OCSP et vérifie qu'elle concerne le certificat demandé.
+     *
+     * La signature de la réponse est vérifiée. Le certificat du répondeur doit
+     * être soit celui de l'autorité émettrice, soit un certificat délégué par
+     * cette autorité et autorisé à signer des réponses OCSP.
+     *
+     * @param ['response'.apply_parameterMethodClassicIn()/]    réponse OCSP brute
+     * @param ['certificate'.apply_parameterMethodClassicIn()/] certificat concerné
+     * @param ['issuer'.apply_parameterMethodClassicIn()/]      certificat émetteur
+     * @param ['validation date'.apply_parameterMethodClassicIn()/]      date d'emission
+     * @param ['check revocation'.apply_parameterMethodClassicIn()/]
+     * @param ['crl evidence'.apply_parameterMethodClassicIn()/]
+     * @return réponse OCSP analysée et vérifiée
+     */
+    private BasicOCSPResp ['parse ocsp response'.apply_methodDefault()/]
+        (final byte['['/][']'/]  ['response'.apply_parameterMethodClassicIn()/]
+        , final X509Certificate ['certificate'.apply_parameterMethodClassicIn()/]
+        , final X509Certificate ['issuer'.apply_parameterMethodClassicIn()/]
+        , final Date ['validation date'.apply_parameterMethodClassicIn()/]
+        , final boolean ['check revocation'.apply_parameterMethodClassicIn()/]
+        , final List<byte['['/][']'/]> ['crl evidence'.apply_parameterMethodClassicIn()/]) 
+    {
+        try {
+            OCSPResp ['response ocsp'.apply_variableDefault()/] = new OCSPResp(['response'.apply_parameterMethodClassicIn()/]);
+            
+            if (['response ocsp'.apply_variableDefault()/].getStatus() != OCSPResp.SUCCESSFUL) {
+                throw new IllegalStateException("Le service OCSP a retourné un statut d'erreur : " 
+                + ['response ocsp'.apply_variableDefault()/].getStatus());
+            }
+            
+            if (!(['response ocsp'.apply_variableDefault()/].getResponseObject() instanceof BasicOCSPResp ['basic response'.apply_variableDefault()/])) {
+                throw new IllegalStateException("La réponse OCSP ne contient pas de réponse BasicOCSPResp.");
+            }
+            
+            // Vérification de l'identifiant du certificat concerné.
+            CertificateID ['requested id'.apply_variableDefault()/] = new JcaCertificateID(new JcaDigestCalculatorProviderBuilder()
+               .build().get(CertificateID.HASH_SHA1), ['issuer'.apply_parameterMethodClassicIn()/]
+               , ['certificate'.apply_parameterMethodClassicIn()/].getSerialNumber());
+               
+            SingleResp ['matching response'.apply_variableDefault()/] = null;            
+            for (SingleResp ['single response'.apply_variableDefault()/] : ['basic response'.apply_variableDefault()/].getResponses()) {
+                if (['requested id'.apply_variableDefault()/].equals(['single response'.apply_variableDefault()/].getCertID())) {
+                    if (['matching response'.apply_variableDefault()/] != null) {
+                        throw new IllegalStateException("La réponse OCSP contient plusieurs réponses pour le certificat.");
+                    }
+                    ['matching response'.apply_variableDefault()/] = ['single response'.apply_variableDefault()/];
+                }
+            }
+            
+            if (['matching response'.apply_variableDefault()/] == null) {
+                throw new IllegalStateException("La réponse OCSP ne concerne pas le certificat demandé.");
+            }
+            
+            Date ['this update'.apply_variableDefault()/] = ['matching response'.apply_variableDefault()/].getThisUpdate();
+            Date ['next update'.apply_variableDefault()/] = ['matching response'.apply_variableDefault()/].getNextUpdate();
+            
+            if (['this update'.apply_variableDefault()/] == null || ['this update'.apply_variableDefault()/]
+                .after(['validation date'.apply_parameterMethodClassicIn()/])) {
+                throw new IllegalStateException("La réponse OCSP n'est pas encore applicable à la date de l'horodatage.");
+            }
+            if (['next update'.apply_variableDefault()/] != null && ['next update'.apply_variableDefault()/]
+                .before(['validation date'.apply_parameterMethodClassicIn()/])) {
+                throw new IllegalStateException("La réponse OCSP a expiré à la date de l'horodatage.");
+            }
+            
+            // Recherche du certificat ayant signé la réponse OCSP.
+            List<X509Certificate> ['responder certificates'.apply_variableDefault()/] = new ArrayList<>();
+            ['responder certificates'.apply_variableDefault()/].add(['issuer'.apply_parameterMethodClassicIn()/]);
+            
+            for (X509CertificateHolder ['holder'.apply_variableDefault()/] : ['basic response'.apply_variableDefault()/].getCerts()) {
+                X509Certificate ['responder certificate'.apply_variableDefault()/] = new JcaX509CertificateConverter()
+                   .getCertificate(['holder'.apply_variableDefault()/]);
+                
+                if (!['responder certificates'.apply_variableDefault()/].contains(['responder certificate'.apply_variableDefault()/])) {
+                    ['responder certificates'.apply_variableDefault()/].add(['responder certificate'.apply_variableDefault()/]);
+                }
+            }
+            
+            // Identification du répondeur à partir de son nom ou de sa clé publique.
+            DigestCalculatorProvider ['digest provider'.apply_variableDefault()/] = new JcaDigestCalculatorProviderBuilder().build();
+            X509Certificate ['signer certificate'.apply_variableDefault()/] = null;
+            
+            for (X509Certificate ['responder certificate'.apply_variableDefault()/] : ['responder certificates'.apply_variableDefault()/]) {
+                JcaX509CertificateHolder ['responder holder'.apply_variableDefault()/] = new JcaX509CertificateHolder
+                  (['responder certificate'.apply_variableDefault()/]);
+                RespID ['responder id by name'.apply_variableDefault()/] = new RespID(['responder holder'.apply_variableDefault()/].getSubject());
+                RespID ['responder id by key'.apply_variableDefault()/] = new RespID(['responder holder'.apply_variableDefault()/].getSubjectPublicKeyInfo(),
+                    ['digest provider'.apply_variableDefault()/].get(RespID.HASH_SHA1));
+                    
+                if (['basic response'.apply_variableDefault()/].getResponderId().equals(['responder id by name'.apply_variableDefault()/])
+                        || ['basic response'.apply_variableDefault()/].getResponderId().equals(['responder id by key'.apply_variableDefault()/])) {
+                    ['signer certificate'.apply_variableDefault()/] = ['responder certificate'.apply_variableDefault()/];
+                    break;
+                }
+            }
+            
+            if (['signer certificate'.apply_variableDefault()/] == null) {
+                throw new IllegalStateException("Impossible d'identifier le certificat du répondeur OCSP.");
+            }
+            
+            // Vérification de la période de validité du certificat du répondeur.
+            ['signer certificate'.apply_variableDefault()/].checkValidity(['basic response'.apply_variableDefault()/].getProducedAt());
+            // Vérification de l'autorisation du répondeur.
+            if (!['signer certificate'.apply_variableDefault()/].equals(['issuer'.apply_parameterMethodClassicIn()/])) {
+                if (!['signer certificate'.apply_variableDefault()/].getIssuerX500Principal()
+                    .equals(['issuer'.apply_parameterMethodClassicIn()/].getSubjectX500Principal())) {
+                    throw new IllegalStateException("Le certificat du répondeur OCSP n'a pas été délivré par l'autorité émettrice.");
+                }
+                ['signer certificate'.apply_variableDefault()/].verify(issuer.getPublicKey());
+                List<String> ['extended key usage'.apply_variableDefault()/] = ['signer certificate'.apply_variableDefault()/].getExtendedKeyUsage();
+                if (['extended key usage'.apply_variableDefault()/] == null || !['extended key usage'.apply_variableDefault()/].contains("1.3.6.1.5.5.7.3.9")) {
+                    throw new IllegalStateException("Le certificat du répondeur OCSP n'est pas autorisé à signer des réponses OCSP.");
+                }
+            }
+            
+            boolean['['/][']'/] ['key usage'.apply_variableDefault()/] = ['signer certificate'.apply_variableDefault()/].getKeyUsage();
+            if (['key usage'.apply_variableDefault()/] != null && (['key usage'.apply_variableDefault()/].length == 0 
+                || !['key usage'.apply_variableDefault()/]['['/]0[']'/])) {
+                throw new IllegalStateException("Le certificat du répondeur OCSP n'autorise pas la signature numérique.");
+            }
+            
+            // Vérification cryptographique de la signature de la réponse OCSP.
+            if (!['basic response'.apply_variableDefault()/].isSignatureValid(new JcaContentVerifierProviderBuilder()
+                .build(['signer certificate'.apply_variableDefault()/].getPublicKey()))) {
+                throw new IllegalStateException("La signature de la réponse OCSP est invalide.");
+            }
+            // Vérification de la révocation du répondeur OCSP délégué.
+            if (!['signer certificate'.apply_variableDefault()/]
+                .equals(['issuer'.apply_parameterMethodClassicIn()/])) {
+                ['validate ocsp responder revocation'.apply_methodDefault()/](['signer certificate'.apply_variableDefault()/]
+                  , ['issuer'.apply_parameterMethodClassicIn()/], ['basic response'.apply_variableDefault()/].getProducedAt()
+                  , ['crl evidence'.apply_parameterMethodClassicIn()/]
+                  , ['check revocation'.apply_parameterMethodClassicIn()/]);
+            }
+            if (['check revocation'.apply_parameterMethodClassicIn()/]) {
+               if (['matching response'.apply_variableDefault()/].getCertStatus() instanceof RevokedStatus ['revoked status'.apply_variableDefault()/]) {
+                   if (!['revoked status'.apply_variableDefault()/].getRevocationTime().after(['validation date'.apply_parameterMethodClassicIn()/])) {
+                       throw new IllegalStateException( "Le certificat était révoqué à la date de l'horodatage.");
+                   }
+               } else if (['matching response'.apply_variableDefault()/].getCertStatus() != null) {
+                   throw new IllegalStateException("Le service OCSP ne permet pas de déterminer le statut du certificat.");
+               }
+            }
+            return ['basic response'.apply_variableDefault()/];
+        } catch (Exception ['e'.apply_parameterMethodClassicIn()/]) {
+            throw new IllegalStateException("Impossible d'analyser et de vérifier la réponse OCSP."
+            , ['e'.apply_parameterMethodClassicIn()/]);
+        }
+    }
+    
+    /**
+     * Vérifie que le certificat du répondeur OCSP délégué n'était pas révoqué
+     * à la date de production de la réponse OCSP.
+     *
+     * Le contrôle est effectué à partir des listes de révocation publiées
+     * par l'autorité émettrice.
+     *
+     * @param ['responder certificate'.apply_parameterMethodClassicIn()/] certificat du répondeur OCSP
+     * @param ['issuer'.apply_parameterMethodClassicIn()/] autorité ayant délivré le certificat du répondeur
+     * @param ['validation date'.apply_parameterMethodClassicIn()/] date de production de la réponse OCSP
+     * @param ['crl evidence'.apply_parameterMethodClassicIn()/]
+     * @parma ['check revocation'.apply_parameterMethodClassicIn()/]
+     * @throws Exception si le certificat est révoqué ou si son statut
+     *                   ne peut pas être vérifié
+     */
+    private void ['validate ocsp responder revocation'.apply_methodDefault()/]
+            (final X509Certificate ['responder certificate'.apply_parameterMethodClassicIn()/],
+            final X509Certificate ['issuer'.apply_parameterMethodClassicIn()/]
+            , final Date ['validation date'.apply_parameterMethodClassicIn()/]
+            , final List<byte['['/][']'/]> ['crl evidence'.apply_parameterMethodClassicIn()/]
+            , final boolean ['check revocation'.apply_parameterMethodClassicIn()/]) throws Exception {
+        
+        if (['has ocsp no check extension'.apply_methodDefault()/](['responder certificate'.apply_parameterMethodClassicIn()/])) {
+            return;
+        }
+        
+        boolean ['valid crl found'.apply_variableDefault()/] = false;
+        for (URI ['url'.apply_variableDefault()/] : ['crl urls'.apply_methodGet()/](['responder certificate'.apply_parameterMethodClassicIn()/])) {
+            X509CRL ['crl'.apply_variableDefault()/];
+            byte['['/][']'/] ['content'.apply_variableDefault()/] = null;
+            try {
+                ['content'.apply_variableDefault()/] = ['download crl'.apply_methodDefault()/](['url'.apply_variableDefault()/]);
+                ['crl'.apply_variableDefault()/] = (X509CRL) CertificateFactory.getInstance("X.509")
+                        .generateCRL(new ByteArrayInputStream(['content'.apply_variableDefault()/]));
+                if (!['crl'.apply_variableDefault()/].getIssuerX500Principal()
+                    .equals(['issuer'.apply_parameterMethodClassicIn()/].getSubjectX500Principal())) {
+                    continue;
+                }
+                ['crl'.apply_variableDefault()/].verify(['issuer'.apply_parameterMethodClassicIn()/].getPublicKey());
+                if (['crl'.apply_variableDefault()/].getThisUpdate() == null 
+                    || ['crl'.apply_variableDefault()/].getThisUpdate()
+                    .after(['validation date'.apply_parameterMethodClassicIn()/])) {
+                    continue;
+                }
+                if (['crl'.apply_variableDefault()/].getNextUpdate() != null 
+                    && ['crl'.apply_variableDefault()/].getNextUpdate()
+                    .before(['validation date'.apply_parameterMethodClassicIn()/])) {
+                    continue;
+                }
+            } catch (Exception ['e'.apply_parameterMethodClassicIn()/]) {
+                // Une autre CRL pourra éventuellement fournir une preuve valide.
+                continue;
+            }
+            ['valid crl found'.apply_variableDefault()/] = true;
+            ['crl evidence'.apply_parameterMethodClassicIn()/].add(['content'.apply_variableDefault()/]);
+            X509CRLEntry ['revoked entry'.apply_variableDefault()/] = ['crl'.apply_variableDefault()/]
+              .getRevokedCertificate(['responder certificate'.apply_parameterMethodClassicIn()/]);
+            if (['check revocation'.apply_parameterMethodClassicIn()/] && ['revoked entry'.apply_variableDefault()/] != null 
+                && !['revoked entry'.apply_variableDefault()/].getRevocationDate()
+                .after(['validation date'.apply_parameterMethodClassicIn()/])) {
+                throw new IllegalStateException("Le certificat du répondeur OCSP était révoqué à la date de production de la réponse.");
+            }
+        }
+        
+        if (!['valid crl found'.apply_variableDefault()/]) {
+            throw new IllegalStateException("Impossible de vérifier la révocation du certificat du répondeur OCSP.");
+        }
+    }
+    
+    /**
+     * Vérifie si le certificat du répondeur OCSP possède l'extension
+     * indiquant que son statut de révocation n'a pas à être contrôlé.
+     *
+     * @param ['certificate'.apply_parameterMethodClassicIn()/] certificat du répondeur OCSP
+     * @return true si l'extension ocsp-nocheck est présente et valide
+     * @throws Exception si l'extension est mal formée
+     */
+    private boolean ['has ocsp no check extension'.apply_methodDefault()/]
+        (final X509Certificate ['certificate'.apply_parameterMethodClassicIn()/]) throws Exception {
+        
+        String ['extension oid'.apply_variableDefault()/] = "1.3.6.1.5.5.7.48.1.5";
+        byte['['/][']'/] ['extension value'.apply_variableDefault()/] = ['certificate'.apply_parameterMethodClassicIn()/]
+           .getExtensionValue(['extension oid'.apply_variableDefault()/]);
+        
+        if (['extension value'.apply_variableDefault()/] == null) {
+            return false;
+        }
+        
+        ASN1OctetString ['extension'.apply_variableDefault()/] = ASN1OctetString.getInstance(ASN1Primitive.fromByteArray(['extension value'.apply_variableDefault()/]));
+        ASN1Primitive ['value'.apply_variableDefault()/] = ASN1Primitive.fromByteArray(['extension'.apply_variableDefault()/].getOctets());
+        if (!(['value'.apply_variableDefault()/] instanceof ASN1Null)) {
+            throw new IllegalStateException("L'extension OCSP No Check possède une valeur invalide.");
+        }
+        return true;
+    }
+    
+    /**
+     * Vérifie que l'adresse de révocation ne pointe pas vers une ressource réseau locale ou privée.
+     *
+     * @param ['url'.apply_parameterMethodClassicIn()/] adresse du service de révocation
+     */
+    private void ['validate revocation url'.apply_methodDefault()/](final URI ['url'.apply_parameterMethodClassicIn()/]) {
+        
+        try {
+            String ['scheme'.apply_variableDefault()/] = ['url'.apply_parameterMethodClassicIn()/].getScheme();
+            if (!['url'.apply_parameterMethodClassicIn()/].isAbsolute() || ['url'.apply_parameterMethodClassicIn()/].getHost() == null
+                    || !("http".equalsIgnoreCase(['scheme'.apply_variableDefault()/]) 
+                    || "https".equalsIgnoreCase(['scheme'.apply_variableDefault()/]))) {
+                throw new IllegalStateException("L'adresse du service de révocation est invalide.");
+            }
+            
+            for (InetAddress ['address'.apply_variableDefault()/] : InetAddress
+                .getAllByName(['url'.apply_parameterMethodClassicIn()/].getHost())) {
+                byte['['/][']'/] ['bytes'.apply_variableDefault()/] = ['address'.apply_variableDefault()/].getAddress();
+                boolean ['private address'.apply_variableDefault()/] = ['address'.apply_variableDefault()/].isAnyLocalAddress() 
+                        || ['address'.apply_variableDefault()/].isLoopbackAddress()
+                        || ['address'.apply_variableDefault()/].isLinkLocalAddress() 
+                        || ['address'.apply_variableDefault()/].isSiteLocalAddress()
+                        || ['address'.apply_variableDefault()/].isMulticastAddress();
+                        
+                // Blocage des adresses IPv4 partagées (CGNAT).
+                if (['bytes'.apply_variableDefault()/].length == 4 
+                        && (['bytes'.apply_variableDefault()/]['['/]0[']'/] & 0xFF) == 100
+                        && (['bytes'.apply_variableDefault()/]['['/]1[']'/] & 0xC0) == 0x40) {
+                    ['private address'.apply_variableDefault()/] = true;
+                }
+                
+                // Blocage des adresses IPv6 locales uniques (fc00::/7).
+                if (['bytes'.apply_variableDefault()/].length == 16 
+                    && (['bytes'.apply_variableDefault()/]['['/]0[']'/] & 0xFE) == 0xFC) {
+                    ['private address'.apply_variableDefault()/] = true;
+                }
+               
+                if (['private address'.apply_variableDefault()/]) {
+                    throw new IllegalStateException("Le service de révocation pointe vers une adresse réseau non autorisée : " 
+                      + ['address'.apply_variableDefault()/]);
+                }
+            }
+        } catch (IOException ['e'.apply_parameterMethodClassicIn()/]) {
+            throw new IllegalStateException("Impossible de résoudre l'adresse du service de révocation : " 
+            + ['url'.apply_parameterMethodClassicIn()/], ['e'.apply_parameterMethodClassicIn()/]);
+        }
+    }
+    
+    /**
+     * Regroupe les preuves de révocation collectées pendant la validation.
+     */
+     static class ['revocation evidence'.apply_classDefault()/] {
+        
+        private final List<byte['['/][']'/]> ['certificates'.apply_attributeFinal()/];
+        private final List<byte['['/][']'/]> ['ocsp responses'.apply_attributeFinal()/];
+        private final List<byte['['/][']'/]> ['crls'.apply_attributeFinal()/];
+        
+        RevocationEvidence(final List<byte['['/][']'/]> ['ocsp responses'.apply_parameterMethodClassicIn()/]
+            , final List<byte['['/][']'/]> ['crls'.apply_parameterMethodClassicIn()/], final List<byte['['/][']'/]> ['certificates'.apply_parameterMethodClassicIn()/]) {
+            [any.prefixAffectation()/]['ocsp responses'.apply_attributeFinal()/] = List.copyOf(['ocsp responses'.apply_parameterMethodClassicIn()/]);
+            [any.prefixAffectation()/]['crls'.apply_attributeFinal()/] = List.copyOf(['crls'.apply_parameterMethodClassicIn()/]);
+            [any.prefixAffectation()/]['certificates'.apply_attributeFinal()/] = List.copyOf(['certificates'.apply_parameterMethodClassicIn()/]);
+        }
+        
+        List<byte['['/][']'/]> ['ocsp responses'.apply_methodGet()/]() {
+            return [any.prefixAffectation()/]['ocsp responses'.apply_attributeFinal()/];
+        }
+        
+        List<byte['['/][']'/]> ['crls'.apply_methodGet()/]() {
+            return [any.prefixAffectation()/]['crls'.apply_attributeFinal()/];
+        }
+        
+        List<byte['['/][']'/]> ['certificates'.apply_methodGet()/]() {
+            return [any.prefixAffectation()/]['certificates'.apply_attributeFinal()/];
+        }
+    }
+  }
+[/template]
+
+[comment ./]
+[template public documentSignTimestampServiceImpl(any : ecore::EObject)]
+  [any.classHeader(any.namePackageSignatureBase())/]
+  
+  [any.defaultImports()/]
+  import java.io.ByteArrayInputStream;
+  import java.io.ByteArrayOutputStream;
+  import java.io.IOException;
+  import java.math.BigInteger;
+  import java.net.HttpURLConnection;
+  import java.net.URL;
+  import java.nio.charset.StandardCharsets;
+  import java.security.SecureRandom;
+  import java.util.Base64;
+  import java.util.HexFormat;
+  import java.security.cert.X509Certificate;
+  import org.bouncycastle.cert.X509CertificateHolder;
+  import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
+  import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder;
+  import org.bouncycastle.operator.DefaultDigestAlgorithmIdentifierFinder;
+  import org.bouncycastle.tsp.TimeStampRequest;
+  import org.bouncycastle.tsp.TimeStampRequestGenerator;
+  import org.bouncycastle.tsp.TimeStampResponse;
+  import org.bouncycastle.tsp.TimeStampToken;
+  import java.security.cert.X509Certificate;  
+  import org.springframework.stereotype.Service;
+  
+  /**
+   * Service applicatif permettant de réaliser l'horodatage électronique
+   * de documents auprès d'un fournisseur compatible RFC 3161.
+   *
+   * Le service calcule l'empreinte cryptographique du document, transmet
+   * une demande d'horodatage au fournisseur configuré et vérifie le jeton
+   * retourné avant de construire le résultat de l'opération.
+   *
+   * Le jeton d'horodatage est retourné à l'application appelante, qui reste
+   * responsable de sa conservation.
+   *
+   * @Author : [any.nameAuthor()/]
+   */
+  @Service
+  public class [any.nameClassDocumentSignTimestampServiceImpl()/] 
+  {
+    
+    ['Générateur utilisé pour produire les valeurs aléatoires des demandes d\'horodatage'.commentSingleLine()/]
+    private static final SecureRandom ['secure _random'.apply_attributeFinalStatic()/] = new SecureRandom();
+    
+    ['Configuration du service de signature et d\'horodatage'.commentSingleLine()/]
+    private final [any.nameClassDocumentSignPropertiesImpl()/] ['properties'.apply_attributeFinal()/];
+    
+    [' pour la réponse du fournisseur d\'horodatage'.commentSingleLine()/]
+    private static final int ['max _timestamp _response _size'.apply_attributeFinalStatic()/] = 16 * 1024 * 1024;
+    
+    ['Validation des chaînes de certification et les révocations'.commentSingleLine()/]
+    private final [any.nameClassDocumentSignValidationServiceImpl()/] ['certificate validation service'.apply_attributeFinal()/];
+    
+    /**
+    * Constructeur du service d'horodatage.
+    *
+    * @param ['properties'.apply_parameterMethodClassicIn()/] la configuration du service
+    * @param ['certificate validation service'.apply_parameterMethodClassicIn()/] service de validation des certificats
+    */
+    public [any.nameClassDocumentSignTimestampServiceImpl()/](final [any.nameClassDocumentSignPropertiesImpl()/] ['properties'.apply_parameterMethodClassicIn()/], 
+      final [any.nameClassDocumentSignValidationServiceImpl()/] ['certificate validation service'.apply_parameterMethodClassicIn()/]) {
+      [any.prefixAffectation()/]['properties'.apply_attributeFinal()/] = ['properties'.apply_parameterMethodClassicIn()/];
+      [any.prefixAffectation()/]['certificate validation service'.apply_attributeFinal()/] = ['certificate validation service'.apply_parameterMethodClassicIn()/];
+    }
+    
+    /**
+    * Effectue l'horodatage électronique d'un document.
+    *
+    * L'empreinte du document est calculée selon l'algorithme défini dans
+    * la configuration. Une demande RFC 3161 est ensuite transmise au
+    * fournisseur d'horodatage configuré.
+    *
+    * Le jeton reçu est vérifié avant d'être retourné.
+    *
+    * @param ['document'.apply_parameterMethodClassicIn()/] le contenu du document à horodater
+    * @return le résultat de l'opération d'horodatage
+    * @throws IllegalArgumentException si le document est invalide
+    * @throws IllegalStateException si l'opération d'horodatage échoue
+    */
+    public [any.nameClassDocumentSignTimestampResultImpl()/] ['timestamp'.apply_methodDefault()/]
+          (final byte['['/][']'/] ['document'.apply_parameterMethodClassicIn()/]) {
+          
+          [any.nameClassDocumentSignUtilsImpl()/].['validate'.apply_methodDefault()/](['document'.apply_parameterMethodClassicIn()/]);
+          String ['hash algorithm'.apply_variableDefault()/] = [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getHashAlgorithm();
+          String ['document hash'.apply_variableDefault()/] = [any.nameClassDocumentSignUtilsImpl()/].['calculate hash'.apply_methodDefault()/]
+             (['document'.apply_parameterMethodClassicIn()/], ['hash algorithm'.apply_variableDefault()/]);
+             
+          try {
+              byte['['/][']'/] ['hash'.apply_variableDefault()/] = HexFormat.of().parseHex(['document hash'.apply_variableDefault()/]);
+              // Construction de la demande RFC 3161.
+              TimeStampRequestGenerator ['request generator'.apply_variableDefault()/] = new TimeStampRequestGenerator();
+              ['request generator'.apply_variableDefault()/].setCertReq(true);
+              var ['algorithm identifier'.apply_variableDefault()/] = new DefaultDigestAlgorithmIdentifierFinder()
+                .find(['hash algorithm'.apply_variableDefault()/]);
+                
+              if (['algorithm identifier'.apply_variableDefault()/] == null) {
+                    throw new IllegalArgumentException("L'algorithme de hachage '" + hashAlgorithm 
+                    + "' n'est pas reconnu par Bouncy Castle.");
+               }
+               
+              BigInteger ['nonce'.apply_variableDefault()/] = new BigInteger(128, ['secure _random'.apply_attributeFinalStatic()/]);
+              TimeStampRequest ['request'.apply_variableDefault()/] = ['request generator'.apply_variableDefault()/].generate(
+                ['algorithm identifier'.apply_variableDefault()/], ['hash'.apply_variableDefault()/], ['nonce'.apply_variableDefault()/]);
+                
+              // Transmission de la demande au fournisseur.
+              byte['['/][']'/] ['response content'.apply_variableDefault()/] = ['send request'.apply_methodDefault()/](['request'.apply_variableDefault()/].getEncoded());
+              
+              // Analyse et vérification de la réponse RFC 3161.
+              TimeStampResponse ['response'.apply_variableDefault()/] = new TimeStampResponse(new ByteArrayInputStream(
+                  ['response content'.apply_variableDefault()/]));
+              ['response'.apply_variableDefault()/].validate(['request'.apply_variableDefault()/]);
+              TimeStampToken ['token'.apply_variableDefault()/] = ['response'.apply_variableDefault()/].getTimeStampToken();
+              
+              if (['token'.apply_variableDefault()/] == null) {
+                throw new IllegalStateException("Le fournisseur n'a retourné aucun jeton d'horodatage.");
+              }
+              
+              // Vérification cryptographique du jeton.
+              [any.nameClassDocumentSignValidationServiceImpl()/].['revocation evidence'.apply_classDefault()/] ['evidence'.apply_variableDefault()/] 
+              = [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isValidationEnabled() || 
+              [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isValidationRevocationEnabled() ||
+              [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isValidationExtendedEnabled() ||
+              [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isEvidenceEnabled() ? ['validate token'.apply_methodDefault()/]
+              (['token'.apply_variableDefault()/]) : new [any.nameClassDocumentSignValidationServiceImpl()/]
+              .['revocation evidence'.apply_classDefault()/](List.of(), List.of(), List.of());
+              
+              Instant ['timestamp'.apply_variableDefault()/] = ['token'.apply_variableDefault()/].getTimeStampInfo()
+                .getGenTime().toInstant();
+                
+              return new [any.nameClassDocumentSignTimestampResultImpl()/](
+                ['token'.apply_variableDefault()/].getEncoded(),
+                ['document hash'.apply_variableDefault()/],
+                ['hash algorithm'.apply_variableDefault()/],
+                ['timestamp'.apply_variableDefault()/],
+                [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getTimestampProvider(),
+                true, 
+                [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isEvidenceEnabled() 
+                || [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isValidationExtendedEnabled() 
+                ? ['evidence'.apply_variableDefault()/].['ocsp responses'.apply_methodGet()/]() : List.of(), 
+                [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isEvidenceEnabled() 
+                || [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isValidationExtendedEnabled() 
+                ? ['evidence'.apply_variableDefault()/].['crls'.apply_methodGet()/]() : List.of(),
+                [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isEvidenceEnabled() 
+                || [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].isValidationExtendedEnabled() 
+                ? ['evidence'.apply_variableDefault()/].['certificates'.apply_methodGet()/]() : List.of()); 
+          } catch (Exception ['e'.apply_variableDefault()/]) {
+              throw new IllegalStateException("Impossible de réaliser l'horodatage du document.", ['e'.apply_variableDefault()/]);
+          }
+    }
+    
+    /**
+    * Transmet une demande d'horodatage au fournisseur configuré.
+    *
+    * La communication utilise HTTP POST avec le type de contenu
+    * défini par le protocole RFC 3161.
+    *
+    * Lorsque des identifiants sont configurés, une authentification
+    * HTTP Basic est utilisée.
+    *
+    * @param ['request content'.apply_parameterMethodClassicIn()/] le contenu binaire de la demande RFC 3161
+    * @return le contenu binaire de la réponse du fournisseur
+    * @throws IOException si la communication avec le fournisseur échoue
+    */
+    @SuppressWarnings("deprecation")
+    private byte['['/][']'/] ['send request'.apply_methodDefault()/](final byte['['/][']'/] ['request content'.apply_parameterMethodClassicIn()/]) throws IOException {
+        
+        String ['timestamp url'.apply_variableDefault()/] = [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getTimestampUrl();
+        if (['timestamp url'.apply_variableDefault()/] == null || ['timestamp url'.apply_variableDefault()/].isBlank()) {
+            throw new IllegalStateException("L'adresse du fournisseur d'horodatage n'est pas renseignée.");
+        }
+        HttpURLConnection ['connection'.apply_variableDefault()/] = (HttpURLConnection) new URL(['timestamp url'.apply_variableDefault()/]).openConnection();
+        try {
+           ['connection'.apply_variableDefault()/].setInstanceFollowRedirects(false);
+           ['connection'.apply_variableDefault()/].setRequestMethod("POST");
+           ['connection'.apply_variableDefault()/].setConnectTimeout([any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getConnectionTimeout() * 1000);
+           ['connection'.apply_variableDefault()/].setReadTimeout([any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getReadTimeout() * 1000);
+           ['connection'.apply_variableDefault()/].setDoOutput(true);
+           ['connection'.apply_variableDefault()/].setRequestProperty("Content-Type", "application/timestamp-query");
+           ['connection'.apply_variableDefault()/].setRequestProperty("Accept", "application/timestamp-reply");
+           
+           String ['user name'.apply_variableDefault()/] = [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getTimestampUsername();
+           String ['password'.apply_variableDefault()/] = [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getTimestampPassword();
+           
+           if ((['user name'.apply_variableDefault()/] == null || ['user name'.apply_variableDefault()/].isBlank()) 
+               != (['password'.apply_variableDefault()/] == null || ['password'.apply_variableDefault()/].isBlank())) {
+               throw new IllegalStateException( "Les identifiants du fournisseur d'horodatage doivent être renseignés ensemble.");
+           }
+           
+           String ['credentials'.apply_variableDefault()/] = ['user name'.apply_variableDefault()/] + ":" + ['password'.apply_variableDefault()/];
+           String ['authorization'.apply_variableDefault()/] = Base64.getEncoder().encodeToString(['credentials'.apply_variableDefault()/].getBytes(StandardCharsets.UTF_8));
+           ['connection'.apply_variableDefault()/].setRequestProperty("Authorization", "Basic " + ['authorization'.apply_variableDefault()/]);
+           
+           try (var ['output'.apply_variableDefault()/] = ['connection'.apply_variableDefault()/].getOutputStream()) {
+               ['output'.apply_variableDefault()/].write(['request content'.apply_parameterMethodClassicIn()/]);
+           }
+           
+           int ['status'.apply_variableDefault()/] = ['connection'.apply_variableDefault()/].getResponseCode();
+           if (['status'.apply_variableDefault()/] != HttpURLConnection.HTTP_OK) {
+               throw new IllegalStateException("Le fournisseur d'horodatage a retourné le code HTTP " + ['status'.apply_variableDefault()/] + ".");
+           }
+           
+           int ['content length'.apply_variableDefault()/] = ['connection'.apply_variableDefault()/].getContentLength();
+           if (['content length'.apply_variableDefault()/] > ['max _timestamp _response _size'.apply_attributeFinalStatic()/]) {
+               throw new IllegalStateException("La réponse du fournisseur d'horodatage dépasse la taille maximale autorisée.");
+           }
+           
+           try (InputStream ['input'.apply_variableDefault()/] = ['connection'.apply_variableDefault()/].getInputStream(); 
+               ByteArrayOutputStream ['output'.apply_variableDefault()/] = new ByteArrayOutputStream()) {
+               byte['['/][']'/] ['buffer'.apply_variableDefault()/] = new byte['['/]8192[']'/];
+               int ['length'.apply_variableDefault()/];
+               int ['total length'.apply_variableDefault()/] = 0;
+               while ((['length'.apply_variableDefault()/] = input.read(buffer)) != -1) {
+                  ['total length'.apply_variableDefault()/] += ['length'.apply_variableDefault()/];
+                  if (['total length'.apply_variableDefault()/] > ['max _timestamp _response _size'.apply_attributeFinalStatic()/]) {
+                      throw new IllegalStateException("La réponse du fournisseur d'horodatage dépasse la taille maximale autorisée.");
+                  }
+                  ['output'.apply_variableDefault()/].write(['buffer'.apply_variableDefault()/], 0, ['length'.apply_variableDefault()/]);
+               }
+               return ['output'.apply_variableDefault()/].toByteArray();
+           }
+        } catch (IOException ['e'.apply_parameterMethodClassicIn()/]) {
+            throw new IllegalStateException("Impossible de contacter le fournisseur d'horodatage."
+              , ['e'.apply_parameterMethodClassicIn()/]);
+        } 
+        finally {
+           ['connection'.apply_variableDefault()/].disconnect();
+        }
+    }
+    
+    /**
+    * Vérifie la signature cryptographique du jeton d'horodatage.
+    *
+    * Le certificat du signataire doit être présent dans le jeton.
+    * Bouncy Castle vérifie également que ce certificat est adapté
+    * à l'horodatage et qu'il était valide à la date certifiée.
+    *
+    * @param ['token'.apply_parameterMethodClassicIn()/] le jeton d'horodatage à vérifier
+    * @return preuves de révocation et certificats collectés
+    * @throws Exception si la vérification du jeton échoue
+    */
+    @SuppressWarnings("unchecked")
+    private [any.nameClassDocumentSignValidationServiceImpl()/].['revocation evidence'.apply_classDefault()/] ['validate token'.apply_methodDefault()/]
+        (final TimeStampToken ['token'.apply_parameterMethodClassicIn()/]) throws Exception {
+        
+        Collection<X509CertificateHolder> ['certificates'.apply_variableDefault()/] = ['token'.apply_parameterMethodClassicIn()/]
+           .getCertificates().getMatches(['token'.apply_parameterMethodClassicIn()/].getSID());
+        if (['certificates'.apply_variableDefault()/].isEmpty()) {
+            throw new IllegalStateException("Le certificat du signataire est absent du jeton d'horodatage.");
+        }
+        X509CertificateHolder ['certificate holder'.apply_variableDefault()/] = ['certificates'.apply_variableDefault()/].iterator().next();
+        var ['certificate'.apply_variableDefault()/] = new JcaX509CertificateConverter().getCertificate(['certificate holder'.apply_variableDefault()/]);
+        ['token'.apply_parameterMethodClassicIn()/].validate(new JcaSimpleSignerInfoVerifierBuilder().build(['certificate'.apply_variableDefault()/]));
+        
+        Collection<X509Certificate> ['available certificates'.apply_variableDefault()/] = new ArrayList<>();
+        for (X509CertificateHolder ['holder'.apply_variableDefault()/] : ['token'.apply_parameterMethodClassicIn()/].getCertificates().getMatches(null)) {
+            ['available certificates'.apply_variableDefault()/].add(new JcaX509CertificateConverter().getCertificate(['holder'.apply_variableDefault()/]));
+        }
+        
+        return [any.prefixAffectation()/]['certificate validation service'.apply_attributeFinal()/].
+            ['validate certificate chain'.apply_methodDefault()/](['certificate'.apply_variableDefault()/], 
+            ['available certificates'.apply_variableDefault()/], 
+            ['token'.apply_parameterMethodClassicIn()/].getTimeStampInfo().getGenTime());
+    }
+  }
+[/template]
+
+[comment écriture de l'implémentation du chargeur du magasin PKCS#12 pour la signature d'un document./]
+[template public documentSignKeyLoaderImpl(any : ecore::EObject)]
+  [any.classHeader(any.namePackageSignatureBase())/]
+  
+  [any.defaultImports()/]
+  import java.io.InputStream;
+  import java.nio.file.Files;
+  import java.nio.file.Path;
+  import java.security.Key;
+  import java.security.KeyStore;
+  import java.security.PrivateKey;
+  import java.security.cert.Certificate;
+  import java.security.cert.X509Certificate;
+  import org.springframework.stereotype.Component;
+  import [any.namePackageProject()/]. [any.namePackageSignatureBase()/].[any.nameClassDocumentSignPropertiesImpl()/];
+
+  /**
+   * Charge la clé privée et le certificat du signataire depuis un magasin de clés PKCS#12.
+   *
+   * @Author : [any.nameAuthor()/]
+   */
+  @Component
+  public class [any.nameClassDocumentSignKeyLoaderImpl()/] {
+      
+      ['Clé privée utilisée pour réaliser les signatures électroniques'.commentSingleLine()/]
+      private final PrivateKey ['private key'.apply_attributeFinal()/];
+      
+      ['Certificat X.509 associé à la clé privée'.commentSingleLine()/]
+      private final X509Certificate ['certificate'.apply_attributeFinal()/];
+      
+      ['Magasin de clés contenant les informations cryptographiques du signataire'.commentSingleLine()/]
+      private final KeyStore ['key store'.apply_attributeFinal()/];
+        
+      ['Alias de la clé privée dans le magasin de clés'.commentSingleLine()/]
+      private final String ['key alias'.apply_attributeFinal()/];
+      
+      /**
+       * Construit le chargeur et récupère les informations cryptographiques.
+       *
+       * @param ['properties'.apply_parameterMethodClassicIn()/] propriétés de configuration de la signature électronique
+       */
+      public [any.nameClassDocumentSignKeyLoaderImpl()/](final [any.nameClassDocumentSignPropertiesImpl()/] ['properties'.apply_parameterMethodClassicIn()/]) {
+          
+          try {
+              if (!"PKCS12".equalsIgnoreCase(['properties'.apply_parameterMethodClassicIn()/].getSignatureKeySource())) {
+                  throw new IllegalStateException("La source cryptographique configurée n'est pas prise en charge : "
+                  + ['properties'.apply_parameterMethodClassicIn()/].getSignatureKeySource());
+              }
+              
+              final KeyStore ['key store'.apply_variableFinal()/] = KeyStore.getInstance(['properties'.apply_parameterMethodClassicIn()/].getSignatureKeystoreType());
+              try (InputStream ['input'.apply_variableDefault()/] = Files.newInputStream(Path.of(['properties'.apply_parameterMethodClassicIn()/].getSignatureKeystoreLocation()))) 
+              {
+                  ['key store'.apply_variableFinal()/].load(['input'.apply_variableDefault()/]
+                  , ['properties'.apply_parameterMethodClassicIn()/].getSignatureKeystorePassword().toCharArray());
+              }
+              
+              final String ['alias'.apply_variableFinal()/] = ['properties'.apply_parameterMethodClassicIn()/].getSignatureKeyAlias();
+              if (['alias'.apply_variableFinal()/] == null || ['alias'.apply_variableFinal()/].isBlank() || !['key store'.apply_variableFinal()/]
+                  .containsAlias(['alias'.apply_variableFinal()/])) {
+                  throw new IllegalStateException("L'alias de la clé privée est absent du magasin de clés.");
+              }
+              
+              final Key ['key'.apply_variableFinal()/] = ['key store'.apply_variableFinal()/].getKey(['alias'.apply_variableFinal()/],
+                      ['properties'.apply_parameterMethodClassicIn()/].getSignatureKeyPassword().toCharArray());
+              if (!(['key'.apply_variableFinal()/] instanceof PrivateKey)) {
+                  throw new IllegalStateException("La clé associée à l'alias configuré n'est pas une clé privée.");
+              }
+              
+              final Certificate ['certificate'.apply_variableFinal()/] = ['key store'.apply_variableFinal()/].getCertificate(['alias'.apply_variableFinal()/]);
+              if (!(['certificate'.apply_variableFinal()/] instanceof X509Certificate)) {
+                  throw new IllegalStateException("Le certificat associé à la clé privée est absent ou invalide.");
+              }
+              
+              [any.prefixAffectation()/]['private key'.apply_attributeFinal()/] = (PrivateKey) ['key'.apply_variableFinal()/];
+              [any.prefixAffectation()/]['certificate'.apply_attributeFinal()/] = (X509Certificate) ['certificate'.apply_variableFinal()/];
+              [any.prefixAffectation()/]['key store'.apply_attributeFinal()/] = ['key store'.apply_variableFinal()/];
+              [any.prefixAffectation()/]['key alias'.apply_attributeFinal()/] = ['alias'.apply_variableFinal()/];
+              
+          } catch (Exception ['e'.apply_parameterMethodClassicIn()/]) {
+              throw new IllegalStateException("Impossible de charger la clé privée et le certificat de signature."
+              , ['e'.apply_parameterMethodClassicIn()/]);
+          }
+      }
+      
+     /**
+      * Récupère la chaîne de certificats associée à la clé privée.
+      *
+      * @return chaîne de certificats du signataire
+      */
+     public List<X509Certificate> ['certificate chain'.apply_methodGet()/]() {
+     
+         try {
+             final Certificate['['/][']'/] ['certificate chain'.apply_variableFinal()/] =
+                     [any.prefixAffectation()/]['key store'.apply_attributeFinal()/]
+                     .getCertificateChain([any.prefixAffectation()/]['key alias'.apply_attributeFinal()/]);
+                     
+             if (['certificate chain'.apply_variableFinal()/] == null || ['certificate chain'.apply_variableFinal()/].length == 0) {
+                 throw new IllegalStateException("La chaîne de certificats du signataire est absente.");
+             }
+             
+             final List<X509Certificate> ['certificates'.apply_variableFinal()/] = new ArrayList<>();
+             for (final Certificate ['certificate'.apply_variableFinal()/] : ['certificate chain'.apply_variableFinal()/]) {
+                 if (!(['certificate'.apply_variableFinal()/] instanceof X509Certificate)) {
+                     throw new IllegalStateException("Un certificat de la chaîne n'est pas au format X.509.");
+                 } 
+                 ['certificates'.apply_variableFinal()/].add((X509Certificate) ['certificate'.apply_variableFinal()/]);
+             }
+             return ['certificates'.apply_variableFinal()/]; 
+             
+         } catch (Exception ['e'.apply_parameterMethodClassicIn()/]) {
+             throw new IllegalStateException(
+                     "Impossible de récupérer la chaîne de certificats du signataire.",
+                     ['e'.apply_parameterMethodClassicIn()/]);
+         }
+      }
+       
+      /**
+       * Retourne la clé privée du signataire.
+       *
+       * @return clé privée utilisée pour la signature électronique
+       */
+      public PrivateKey ['private key'.apply_methodGet()/]() {
+          return [any.prefixAffectation()/]['private key'.apply_attributeFinal()/];
+      }
+      
+      /**
+       * Retourne le certificat X.509 du signataire.
+       *
+       * @return certificat associé à la clé privée
+       */
+      public X509Certificate ['certificate'.apply_methodGet()/]() {
+          return [any.prefixAffectation()/]['certificate'.apply_attributeFinal()/];
+      }
+  }
+[/template]
+
+[comment écriture de l'interface pour la manipulation dans la signature d'un document./]
+[template public documentSigntProviderItf(any : ecore::EObject)]
+  [any.classHeader(any.namePackageSignatureBase())/]
+  
+  /**
+   * Définit le contrat d'un prestataire de signature électronique.
+   * <p>
+   * Les implémentations de cette interface assurent la réalisation d'une
+   * signature électronique détachée au format CMS/PKCS#7, indépendamment
+   * du prestataire utilisé.
+   * </p>
+   * @Author : [any.nameAuthor()/]
+   */
+  public interface [any.nameClassDocumentSignProviderItf()/] {
+    
+    /**
+     * Signe électroniquement un document et produit une signature détachée.
+     *
+     * @param ['document'.apply_parameterMethodClassicIn()/] contenu binaire du document à signer
+     * @return signature électronique détachée au format CMS/PKCS#7
+     */
+    byte['['/][']'/] ['sign'.apply_methodDefault()/](final byte['['/][']'/] ['document'.apply_parameterMethodClassicIn()/]);
+  }
+[/template]
+
+[comment écriture de l'implémentation pour la manipulation dans la signature d'un document./]
+[template public documentSignExternalProviderImpl(any : ecore::EObject)]
+  [any.classHeader(any.namePackageSignatureBase())/]
+  
+  [any.defaultImports()/]
+  import java.io.InputStream;
+  import java.io.OutputStream;
+  import java.net.HttpURLConnection;
+  import java.net.URL;
+  import java.nio.charset.StandardCharsets;
+  import java.util.Base64;
+  import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+  import org.springframework.stereotype.Component;
+  
+  /**
+   * Prestataire de signature électronique utilisant un service externe.
+   *
+   * Les modalités de construction de la requête et de traitement de la réponse
+   * sont personnalisables selon l'API du prestataire.
+   */
+  @Component
+  @ConditionalOnProperty(name = "sign.signature-provider", havingValue = "EXTERNAL")
+  public class [any.nameClassDocumentSignExternalProviderImpl()/] implements [any.nameClassDocumentSignProviderItf()/] {
+  
+     ['Propriétés de configuration de la signature électronique'.commentSingleLine()/]
+     private final [any.nameClassDocumentSignPropertiesImpl()/] ['properties'.apply_attributeFinal()/];
+     
+     /**
+     * Construit le connecteur de signature externe.
+     *
+     * @param ['properties'.apply_parameterMethodClassicIn()/] propriétés de configuration de la signature
+     */
+     public [any.nameClassDocumentSignExternalProviderImpl()/](final [any.nameClassDocumentSignPropertiesImpl()/] ['properties'.apply_parameterMethodClassicIn()/]) {
+         [any.prefixAffectation()/]['properties'.apply_attributeFinal()/] = ['properties'.apply_parameterMethodClassicIn()/];
+     }
+     
+     /**
+      * Transmet un document au prestataire externe et récupère sa signature.
+      *
+      * @param ['document'.apply_parameterMethodClassicIn()/] document à signer
+      * @return signature électronique CMS détachée
+      */
+      @Override
+      @SuppressWarnings("deprecation")
+      public byte['['/][']'/] sign(final byte['['/][']'/] ['document'.apply_parameterMethodClassicIn()/]) {
+      
+      HttpURLConnection ['connection'.apply_variableDefault()/] = null;
+      
+      try {
+         final URL ['url'.apply_variableFinal()/] = new URL([any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getSignatureUrl());
+         ['connection'.apply_variableDefault()/] = (HttpURLConnection) ['url'.apply_variableFinal()/].openConnection();
+         ['connection'.apply_variableDefault()/].setRequestMethod("POST");
+         ['connection'.apply_variableDefault()/].setDoOutput(true);
+         ['connection'.apply_variableDefault()/].setConnectTimeout([any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getConnectionTimeout() * 1000);
+         ['connection'.apply_variableDefault()/].setReadTimeout([any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getReadTimeout() * 1000);
+         
+         // Authentification HTTP Basic facultative.
+         final String ['username'.apply_variableFinal()/] = [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getSignatureUsername();
+         final String ['password'.apply_variableFinal()/] = [any.prefixAffectation()/]['properties'.apply_attributeFinal()/].getSignaturePassword();
+         
+         if (['username'.apply_variableFinal()/] != null && !['username'.apply_variableFinal()/].isBlank()) {
+            final String ['credentials'.apply_variableFinal()/] = ['username'.apply_variableFinal()/] + ":" + (['password'.apply_variableFinal()/] 
+              == null ? "" : ['password'.apply_variableFinal()/]);
+            final String ['authorization'.apply_variableFinal()/] = Base64.getEncoder().encodeToString(['credentials'.apply_variableFinal()/]
+              .getBytes(StandardCharsets.UTF_8));
+            ['connection'.apply_variableDefault()/].setRequestProperty("Authorization", "Basic " + ['authorization'.apply_variableFinal()/]);
+          }
+          
+          // Préparation des paramètres de la requête.
+          [protected ('signature-parameters'.protectedId()) startTagPrefix('// ') endTagPrefix('// ')]
+            
+            byte['['/][']'/] ['request body'.apply_variableDefault()/] = ['document'.apply_parameterMethodClassicIn()/];
+            String ['content type'.apply_variableDefault()/] = "application/octet-stream";
+            String ['accept'.apply_variableDefault()/] = "application/pkcs7-signature";
+            
+          [/protected]
+          
+          ['connection'.apply_variableDefault()/].setRequestProperty("Content-Type", ['content type'.apply_variableDefault()/]);
+          ['connection'.apply_variableDefault()/].setRequestProperty("Accept", ['accept'.apply_variableDefault()/]);
+          
+           [protected ('signature-headers'.protectedId()) startTagPrefix('// ') endTagPrefix('// ')]
+             
+             // Ajouter ici les éventuels en-têtes spécifiques au prestataire.
+             
+          [/protected]
+          
+          try (OutputStream ['output'.apply_variableDefault()/] = ['connection'.apply_variableDefault()/].getOutputStream()) {
+             ['output'.apply_variableDefault()/].write(['request body'.apply_variableDefault()/]);
+          }
+          
+          final int ['response code'.apply_variableFinal()/] = ['connection'.apply_variableDefault()/].getResponseCode();
+          final InputStream ['response stream'.apply_variableFinal()/] = ['response code'.apply_variableFinal()/] >= 200 
+            && ['response code'.apply_variableFinal()/] < 300 ? ['connection'.apply_variableDefault()/].getInputStream() 
+            : ['connection'.apply_variableDefault()/].getErrorStream();
+          final byte['['/][']'/] ['response body'.apply_variableFinal()/];
+          
+          if (['response stream'.apply_variableFinal()/] != null) {
+            try (InputStream ['input'.apply_variableDefault()/] = ['response stream'.apply_variableFinal()/]) {
+               ['response body'.apply_variableFinal()/] = ['input'.apply_variableDefault()/].readAllBytes();
+            }
+          } else {
+              throw new IllegalStateException("Le prestataire n'a retourné aucune réponse.");
+          }
+          
+          if (['response code'.apply_variableFinal()/] < 200 || ['response code'.apply_variableFinal()/] >= 300) {
+              throw new IllegalStateException("Le prestataire a retourné le code HTTP " 
+               + ['response code'.apply_variableFinal()/] + " : " 
+               + new String(['response body'.apply_variableFinal()/], StandardCharsets.UTF_8));
+          }
+          
+          // Extraction de la signature depuis la réponse du prestataire.
+          [protected ('signature-response'.protectedId()) startTagPrefix('// ') endTagPrefix('// ')]
+            
+            final byte['['/][']'/] ['signature'.apply_variableFinal()/] = ['response body'.apply_variableFinal()/];
+            
+          [/protected]
+          
+          if (['signature'.apply_variableFinal()/] == null || ['signature'.apply_variableFinal()/].length == 0) {
+             throw new IllegalStateException("Le prestataire n'a retourné aucune signature.");
+          }
+          return ['signature'.apply_variableFinal()/];
+       } catch (Exception ['e'.apply_parameterMethodClassicIn()/]) {
+            throw new IllegalStateException("Erreur lors de la communication avec le prestataire de signature électronique."
+            , ['e'.apply_parameterMethodClassicIn()/]);
+       } finally {
+            if (['connection'.apply_variableDefault()/] != null) {
+               ['connection'.apply_variableDefault()/].disconnect();
+            }
+       }
+     }
+  }
+[/template]
+
+[comment écriture de l'implémentation pour la manipulation dans la signature d'un document./]
+[template public documentSignLocalProviderImpl(any : ecore::EObject)]
+  [any.classHeader(any.namePackageSignatureBase())/]
+  
+  [any.defaultImports()/]
+  import java.security.PrivateKey;
+  import java.security.Security;
+  import java.security.cert.X509Certificate;
+  import org.bouncycastle.cert.jcajce.JcaCertStore;
+  import org.bouncycastle.cms.CMSProcessableByteArray;
+  import org.bouncycastle.cms.CMSSignedData;
+  import org.bouncycastle.cms.CMSSignedDataGenerator;
+  import org.bouncycastle.cms.jcajce.JcaSignerInfoGeneratorBuilder;
+  import org.bouncycastle.jce.provider.BouncyCastleProvider;
+  import org.bouncycastle.operator.ContentSigner;
+  import org.bouncycastle.operator.DigestCalculatorProvider;
+  import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
+  import org.bouncycastle.operator.jcajce.JcaDigestCalculatorProviderBuilder;
+  import org.springframework.stereotype.Component;
+  import [any.namePackageProject()/].[any.namePackageSignatureBase()/].[any.nameClassDocumentSignPropertiesImpl()/];
+  import [any.namePackageProject()/].[any.namePackageSignatureBase()/].[any.nameClassDocumentSignKeyLoaderImpl()/];
+  
+  /**
+   * Prestataire de signature électronique produisant des signatures CMS détachées.
+   *
+   * @Author : [any.nameAuthor()/]
+   */
+  @Component
+  @ConditionalOnProperty(name = "sign.signature-provider", havingValue = "LOCAL")
+  public class [any.nameClassDocumentSignLocalProviderImpl()/] implements [any.nameClassDocumentSignProviderItf()/] {
+    
+    ['Chargeur de la clé privée et du certificat du signataire'.commentSingleLine()/]
+    private final [any.nameClassDocumentSignKeyLoaderImpl()/] ['key loader'.apply_attributeFinal()/];
+    
+    ['Algorithme utilisé pour calculer les empreintes cryptographiques'.commentSingleLine()/]
+    private final String ['hash algorithm'.apply_attributeFinal()/];
+    
+    /**
+     * Construit le prestataire par défaut de signature électronique.
+     *
+     * @param ['key loader'.apply_parameterMethodClassicIn()/] chargeur de la clé privée et du certificat
+     * @param ['properties'.apply_parameterMethodClassicIn()/] propriétés de configuration de la signature
+     */
+    public [any.nameClassDocumentSignLocalProviderImpl()/](
+            final [any.nameClassDocumentSignKeyLoaderImpl()/] ['key loader'.apply_parameterMethodClassicIn()/],
+            final [any.nameClassDocumentSignPropertiesImpl()/] ['properties'.apply_parameterMethodClassicIn()/]) {
+        [any.prefixAffectation()/]['key loader'.apply_attributeFinal()/] = ['key loader'.apply_parameterMethodClassicIn()/];
+        [any.prefixAffectation()/]['hash algorithm'.apply_attributeFinal()/] = ['properties'.apply_parameterMethodClassicIn()/].getHashAlgorithm();
+    }
+    
+    /**
+     * Signe électroniquement un document et produit une signature CMS détachée.
+     *
+     * @param ['document'.apply_parameterMethodClassicIn()/] contenu binaire du document à signer
+     * @return signature électronique détachée au format CMS/PKCS#7
+     */
+    @Override
+    public byte['['/][']'/] sign(final byte['['/][']'/] ['document'.apply_parameterMethodClassicIn()/]) {
+        
+        try {
+            if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
+                Security.addProvider(new BouncyCastleProvider());
+            }
+            
+            final PrivateKey ['private key'.apply_variableFinal()/] = [any.prefixAffectation()/]['key loader'.apply_attributeFinal()/].['private key'.apply_methodGet()/]();
+            final X509Certificate ['certificate'.apply_variableFinal()/] = [any.prefixAffectation()/]['key loader'.apply_attributeFinal()/].['certificate'.apply_methodGet()/]();
+            
+            final String ['signature algorithm'.apply_variableFinal()/] = switch (['private key'.apply_variableFinal()/].['algorithm'.apply_methodGet()/]().toUpperCase()) {
+                case "RSA" -> [any.prefixAffectation()/]['hash algorithm'.apply_attributeFinal()/].replace("-", "") + "withRSA";
+                case "EC", "ECDSA" -> [any.prefixAffectation()/]['hash algorithm'.apply_attributeFinal()/].replace("-", "") + "withECDSA";
+                default -> throw new IllegalStateException("Algorithme de clé non pris en charge : " 
+                + ['private key'.apply_variableFinal()/].['algorithm'.apply_methodGet()/]());
+            };
+            
+            final ContentSigner ['content signer'.apply_variableFinal()/] = new JcaContentSignerBuilder(['signature algorithm'.apply_variableFinal()/])
+                    .setProvider(BouncyCastleProvider.PROVIDER_NAME).build(['private key'.apply_variableFinal()/]);
+                    
+            final DigestCalculatorProvider ['digest calculator provider'.apply_variableFinal()/] =
+                    new JcaDigestCalculatorProviderBuilder().setProvider(BouncyCastleProvider.PROVIDER_NAME).build();
+            
+            final CMSSignedDataGenerator ['generator'.apply_variableFinal()/] = new CMSSignedDataGenerator();
+            ['generator'.apply_variableFinal()/].addSignerInfoGenerator(
+                    new JcaSignerInfoGeneratorBuilder(['digest calculator provider'.apply_variableFinal()/])
+                            .build(['content signer'.apply_variableFinal()/], ['certificate'.apply_variableFinal()/]));
+            
+            
+            ['generator'.apply_variableFinal()/].addCertificates(new JcaCertStore(
+               [any.prefixAffectation()/]['key loader'.apply_attributeFinal()/].getCertificateChain()));
+            
+            final CMSSignedData ['signed data'.apply_variableFinal()/] = ['generator'.apply_variableFinal()/].generate(
+                    new CMSProcessableByteArray(['document'.apply_parameterMethodClassicIn()/]), false);
+            
+            return ['signed data'.apply_variableFinal()/].getEncoded();
+        } catch (Exception ['e'.apply_parameterMethodClassicIn()/]) {
+            throw new IllegalStateException(
+                    "Erreur lors de la génération de la signature électronique.",  ['e'.apply_parameterMethodClassicIn()/]);
+        }
+    }
+  }
+[/template]
+
+[comment écriture de l'implémentation pour la manipulation de la signature d'un document./]
+[template public documentSignServiceImpl(any : ecore::EObject)]
+  [any.classHeader(any.namePackageSignatureBase())/]
+  
+  [any.defaultImports()/]
+  import java.util.Date;
+  import java.util.Objects;
+  import java.security.cert.X509Certificate;
+  import org.bouncycastle.cert.X509CertificateHolder;
+  import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter;
+  import org.bouncycastle.cms.CMSProcessableByteArray;
+  import org.bouncycastle.cms.CMSSignedData;
+  import org.bouncycastle.cms.SignerInformation;
+  import org.bouncycastle.cms.SignerInformationStore;
+  import org.bouncycastle.cms.jcajce.JcaSimpleSignerInfoVerifierBuilder;
+  import org.bouncycastle.jce.provider.BouncyCastleProvider;
+  import org.bouncycastle.util.Store;
+  import org.springframework.stereotype.Service;
+  import java.security.cert.CertStore;
+  import java.security.cert.CollectionCertStoreParameters;
+  import java.security.cert.PKIXBuilderParameters;
+  import java.security.cert.TrustAnchor;
+  import java.security.cert.X509CertSelector;
+  import java.security.cert.CertPathBuilder;
+  import javax.net.ssl.TrustManager;
+  import javax.net.ssl.TrustManagerFactory;
+  import javax.net.ssl.X509TrustManager;
+  import [any.namePackageProject()/].[any.namePackageSignatureBase()/].[any.nameClassDocumentSignPropertiesImpl()/];
+  
+  @Service
+  public class [any.nameClassDocumentSignServiceImpl()/] {
+      
+      ['Prestataire chargé de réaliser les opérations de signature électronique'.commentSingleLine()/]
+      private final [any.nameClassDocumentSignProviderItf()/] ['signature provider'.apply_attributeFinal()/];
+      
+      ['Propriétés de configuration de la signature électronique'.commentSingleLine()/]
+      private final [any.nameClassDocumentSignPropertiesImpl()/] ['properties'.apply_attributeFinal()/];
+      
+      ['Validation des chaînes de certification et les révocations'.commentSingleLine()/]
+      private final [any.nameClassDocumentSignValidationServiceImpl()/] ['certificate validation service'.apply_attributeFinal()/];
+      
+      /**
+       * Construit le service de signature électronique.
+       *
+       * @param ['signature provider'.apply_parameterMethodClassicIn()/] prestataire utilisé pour réaliser les 
+       * @param ['properties'.apply_parameterMethodClassicIn()/] de configuration de la signature
+       * @param ['certificate validation service'.apply_parameterMethodClassicIn()/] service de validation des certificats
+       */
+      public [any.nameClassDocumentSignServiceImpl()/](final [any.nameClassDocumentSignProviderItf()/] ['signature provider'.apply_parameterMethodClassicIn()/], 
+          final [any.nameClassDocumentSignPropertiesImpl()/] ['properties'.apply_parameterMethodClassicIn()/], 
+          final [any.nameClassDocumentSignValidationServiceImpl()/] ['certificate validation service'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]['signature provider'.apply_attributeFinal()/] = ['signature provider'.apply_parameterMethodClassicIn()/];
+          [any.prefixAffectation()/]['properties'.apply_attributeFinal()/] = ['properties'.apply_parameterMethodClassicIn()/];
+          [any.prefixAffectation()/]['certificate validation service'.apply_attributeFinal()/] = ['certificate validation service'.apply_parameterMethodClassicIn()/];
+      }
+      
+      /**
+       * Signe électroniquement un document.
+       *
+       * @param ['document'.apply_parameterMethodClassicIn()/] document à signer
+       * @return document signé
+       */
+      public byte['['/][']'/] sign(final byte['['/][']'/] ['document'.apply_parameterMethodClassicIn()/]) {
+      
+          Objects.requireNonNull(document, "Le document à signer est obligatoire.");
+          if (['document'.apply_parameterMethodClassicIn()/].length == 0) {
+              throw new IllegalArgumentException("Le document à signer est vide.");
+          }
+          
+          final byte['['/][']'/] ['signed document'.apply_variableFinal()/] = [any.prefixAffectation()/]['signature provider'.apply_attributeFinal()/]
+            .sign(['document'.apply_parameterMethodClassicIn()/]);
+          if (['signed document'.apply_variableFinal()/] == null || ['signed document'.apply_variableFinal()/].length == 0) {
+              throw new IllegalStateException("Le prestataire n'a retourné aucun document signé.");
+          }
+          
+          if ([any.prefixAffectation()/]['properties'.apply_parameterMethodClassicIn()/].isValidationEnabled()
+              && !['validate signature'.apply_methodDefault()/](['document'.apply_parameterMethodClassicIn()/]
+              , ['signed document'.apply_variableFinal()/] )) {
+              throw new IllegalStateException("La signature électronique produite n'est pas valide.");
+          } 
+          return ['signed document'.apply_variableDefault()/];
+      }
+      
+      /**
+      * Vérifie la validité cryptographique d'une signature CMS détachée.
+      *
+      * @param ['document'.apply_parameterMethodClassicIn()/] document original signé
+      * @param ['signature'.apply_parameterMethodClassicIn()/] signature électronique détachée
+      * @return {@code true} si la signature cryptographique est valide
+      */
+      @SuppressWarnings("unchecked")
+      private boolean ['validate signature'.apply_methodDefault()/](final byte['['/][']'/] ['document'.apply_parameterMethodClassicIn()/]
+         , final byte['['/][']'/] ['signature'.apply_parameterMethodClassicIn()/]) {
+      
+         try {
+              final CMSSignedData ['signed data'.apply_variableFinal()/] = new CMSSignedData(
+              new CMSProcessableByteArray(['document'.apply_parameterMethodClassicIn()/]), ['signature'.apply_parameterMethodClassicIn()/]);
+              
+             final SignerInformationStore ['signers'.apply_variableFinal()/] = ['signed data'.apply_variableFinal()/].getSignerInfos();
+             if (['signers'.apply_variableFinal()/].size() != 1) {
+                return false;
+             }
+             
+             final SignerInformation ['signer'.apply_variableFinal()/] = ['signers'.apply_variableFinal()/].getSigners().iterator().next();
+             final Store<X509CertificateHolder> ['certificates'.apply_variableFinal()/] = ['signed data'.apply_variableFinal()/].getCertificates();
+             final Collection<X509CertificateHolder> ['matching certificates'.apply_variableFinal()/] = ['certificates'.apply_variableFinal()/]
+                .getMatches(['signer'.apply_variableFinal()/].getSID());
+             
+             if (['matching certificates'.apply_variableFinal()/].size() != 1) {
+                return false;
+             }
+             
+             final JcaX509CertificateConverter ['converter'.apply_variableFinal()/] = new JcaX509CertificateConverter()
+                .setProvider(BouncyCastleProvider.PROVIDER_NAME);
+             
+             final X509Certificate ['certificate'.apply_variableFinal()/] = ['converter'.apply_variableFinal()/]
+                  .getCertificate(['matching certificates'.apply_variableFinal()/].iterator().next());
+                  
+             final boolean ['signature valid'.apply_variableFinal()/] = ['signer'.apply_variableFinal()/].verify(
+                new JcaSimpleSignerInfoVerifierBuilder().setProvider(BouncyCastleProvider.PROVIDER_NAME)
+                .build(['certificate'.apply_variableFinal()/]));
+                
+             if (!['signature valid'.apply_variableFinal()/]) {
+                  return false;
+             }
+             
+             final Collection<X509Certificate> ['available certificates'.apply_variableFinal()/] = new ArrayList<>();
+             
+             for (final X509CertificateHolder ['holder'.apply_variableFinal()/] : ['certificates'.apply_variableFinal()/].getMatches(null)) {
+                  ['available certificates'.apply_variableFinal()/].add(['converter'.apply_variableFinal()/]
+                  .getCertificate(['holder'.apply_variableFinal()/]));
+             }
+             [any.prefixAffectation()/]['certificate validation service'.apply_attributeFinal()/].['validate certificate chain'.apply_methodDefault()/]
+               (['certificate'.apply_variableFinal()/], ['available certificates'.apply_variableFinal()/], new Date());
+             return true;
+            
+         } catch (Exception ['e'.apply_parameterMethodClassicIn()/]) {
+              throw new IllegalStateException(
+              "Erreur lors de la validation de la signature électronique.",
+              ['e'.apply_parameterMethodClassicIn()/]);
+         }
+     }
+  }
+[/template]
+
+[comment écriture de l'implémentation pour la manipulation de la signature d'un document./]
+[template public documentSignResultImpl(any : ecore::EObject)]
+  [any.classHeader(any.namePackageSignatureBase())/]
+  
+  [any.defaultImports()/]
+  
+  /**
+   * Représente le résultat d'une opération de signature électronique.
+   *
+   * @Author : [any.nameAuthor()/]
+   */
+  public class [any.nameClassDocumentSignResultImpl()/] {
+      
+      ['Signature électronique détachée au format CMS/PKCS#7'.commentSingleLine()/]
+      private final byte['['/][']'/] ['signature'.apply_attributeFinal()/];
+      
+      ['Empreinte du document original'.commentSingleLine()/]
+      private final byte['['/][']'/] ['document hash'.apply_attributeFinal()/];
+      
+      ['Algorithme utilisé pour calculer l\'empreinte'.commentSingleLine()/]
+      private final String ['hash algorithm'.apply_attributeFinal()/];
+      
+      ['Date déclarée de réalisation de la signature'.commentSingleLine()/]
+      private final Instant ['signature date'.apply_attributeFinal()/];
+      
+      ['Indique si l\'opération de signature a abouti'.commentSingleLine()/]
+      private final boolean ['valid'.apply_attributeFinal()/];
+      
+      /**
+      * Construit le résultat d'une opération de signature électronique.
+      *
+      * @param ['signature'.apply_parameterMethodClassicIn()/] signature électronique détachée
+      * @param ['document hash'.apply_parameterMethodClassicIn()/] empreinte du document original
+      * @param ['hash algorithm'.apply_parameterMethodClassicIn()/] algorithme utilisé pour calculer l'empreinte
+      * @param ['signature date'.apply_parameterMethodClassicIn()/] date déclarée de réalisation de la signature
+      * @param ['valid'.apply_parameterMethodClassicIn()/] indique si l'opération a abouti
+      */
+      public [any.nameClassDocumentSignResultImpl()/](
+              final byte['['/][']'/] ['signature'.apply_parameterMethodClassicIn()/],
+              final byte['['/][']'/] ['document hash'.apply_parameterMethodClassicIn()/],
+              final String ['hash algorithm'.apply_parameterMethodClassicIn()/],
+              final Instant ['signature date'.apply_parameterMethodClassicIn()/],
+              final boolean ['valid'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]['signature'.apply_attributeFinal()/] = ['signature'.apply_parameterMethodClassicIn()/];
+          [any.prefixAffectation()/]['document hash'.apply_attributeFinal()/] = ['document hash'.apply_parameterMethodClassicIn()/];
+          [any.prefixAffectation()/]['hash algorithm'.apply_attributeFinal()/] = ['hash algorithm'.apply_parameterMethodClassicIn()/];
+          [any.prefixAffectation()/]['signature date'.apply_attributeFinal()/] = ['signature date'.apply_parameterMethodClassicIn()/];
+          [any.prefixAffectation()/]['valid'.apply_attributeFinal()/] = ['valid'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public byte['['/][']'/] ['signature'.apply_methodGet()/]() {
+          return [any.prefixAffectation()/]['signature'.apply_attributeFinal()/];
+      }
+      
+      public byte['['/][']'/] ['document hash'.apply_methodGet()/]() {
+          return [any.prefixAffectation()/]['document hash'.apply_attributeFinal()/];
+      }
+      
+      public String ['hash algorithm'.apply_methodGet()/]() {
+          return [any.prefixAffectation()/]['hash algorithm'.apply_attributeFinal()/];
+      }
+      
+      public Instant ['signature date'.apply_methodGet()/]() {
+          return [any.prefixAffectation()/]['signature date'.apply_attributeFinal()/];
+      }
+      
+      public boolean ['is valid'.apply_methodDefault()/]() {
+          return [any.prefixAffectation()/]['valid'.apply_attributeFinal()/];
+      }
+  }
+[/template]
+
+[comment écriture de l'implémentation pour la manipulation de l'horodatage d'un document./]
+[template public documentSignTimestampResultImpl(any : ecore::EObject)]
+  [any.classHeader(any.namePackageSignatureBase())/]
+  
+  [any.defaultImports()/]
+  
+  /**
+   * Représente le résultat d'une opération d'horodatage électronique d'un document.
+   *
+   * Cette classe contient le jeton d'horodatage retourné par le fournisseur,
+   * les informations relatives à l'empreinte du document ainsi que les
+   * informations permettant de caractériser et de vérifier le résultat obtenu.
+   *
+   * @Author : [any.nameAuthor()/]
+   */
+  public class [any.nameClassDocumentSignTimestampResultImpl()/] {
+      
+      ['Jeton d\'horodatage électronique brut retourné par le fournisseur'.commentSingleLine()/]
+      private final byte['['/][']'/] ['token'.apply_attributeFinal()/];
+      
+      ['Réponses OCSP utilisées lors de la validation des certificats'.commentSingleLine()/]
+      private final List<byte['['/][']'/]> ['ocsp responses'.apply_attributeFinal()/];
+      
+      ['Listes de révocation des certificats utilisées lors de la validation'.commentSingleLine()/]
+      private final List<byte['['/][']'/]> ['crls'.apply_attributeFinal()/];
+      
+      ['Liste des certificats'.commentSingleLine()/]
+      private final List<byte['['/][']'/]> ['certificates'.apply_attributeFinal()/];
+      
+      ['Empreinte cryptographique du document horodaté, exprimée en hexadécimal'.commentSingleLine()/]
+      private final String ['document hash'.apply_attributeFinal()/];
+      
+      ['Algorithme utilisé pour calculer l\'empreinte cryptographique du document'.commentSingleLine()/]
+      private final String ['hash algorithm'.apply_attributeFinal()/];
+      
+      ['Date et heure certifiées par le fournisseur d\'horodatage'.commentSingleLine()/]
+      private final Instant ['timestamp'.apply_attributeFinal()/];
+      
+      ['Identifiant du fournisseur ayant réalisé l\'opération d\'horodatage'.commentSingleLine()/]
+      private final String ['provider'.apply_attributeFinal()/];
+      
+      ['Indique si le jeton d\'horodatage a été validé'.commentSingleLine()/]
+      private final boolean ['valid'.apply_attributeFinal()/];
+      
+      /**
+      * Construit le résultat d'une opération d'horodatage électronique.
+      *
+      * @param ['token'.apply_parameterMethodClassicIn()/]         le jeton d'horodatage électronique brut
+      * @param ['document hash'.apply_parameterMethodClassicIn()/]  l'empreinte cryptographique du document
+      * @param ['hash algorithm'.apply_parameterMethodClassicIn()/] l'algorithme utilisé pour calculer l'empreinte
+      * @param ['timestamp'.apply_parameterMethodClassicIn()/]     la date et l'heure certifiées par le fournisseur
+      * @param ['provider'.apply_parameterMethodClassicIn()/]      l'identifiant du fournisseur d'horodatage
+      * @param ['valid'.apply_parameterMethodClassicIn()/]         indique si le jeton a été validé
+      * @param ['ocsp responses'.apply_parameterMethodClassicIn()/]
+      * @param ['crls'.apply_parameterMethodClassicIn()/]
+      * @param ['certificates'.apply_parameterMethodClassicIn()/]
+      */
+      public [any.nameClassDocumentSignTimestampResultImpl()/](
+              final byte['['/][']'/] ['token'.apply_parameterMethodClassicIn()/],
+              final String ['document hash'.apply_parameterMethodClassicIn()/],
+              final String ['hash algorithm'.apply_parameterMethodClassicIn()/],
+              final Instant ['timestamp'.apply_parameterMethodClassicIn()/],
+              final String ['provider'.apply_parameterMethodClassicIn()/],
+              final boolean ['valid'.apply_parameterMethodClassicIn()/],
+              final List<byte['['/][']'/]> ['ocsp responses'.apply_parameterMethodClassicIn()/],
+              final List<byte['['/][']'/]> ['crls'.apply_parameterMethodClassicIn()/],
+              final List<byte['['/][']'/]> ['certificates'.apply_parameterMethodClassicIn()/]) 
+       {
+          [any.prefixAffectation()/]['token'.apply_attributeFinal()/] = ['token'.apply_parameterMethodClassicIn()/].clone();
+          [any.prefixAffectation()/]['document hash'.apply_attributeFinal()/] = ['document hash'.apply_parameterMethodClassicIn()/];
+          [any.prefixAffectation()/]['hash algorithm'.apply_attributeFinal()/] = ['hash algorithm'.apply_parameterMethodClassicIn()/];
+          [any.prefixAffectation()/]['timestamp'.apply_attributeFinal()/] = ['timestamp'.apply_parameterMethodClassicIn()/];
+          [any.prefixAffectation()/]['provider'.apply_attributeFinal()/] = ['provider'.apply_parameterMethodClassicIn()/];
+          [any.prefixAffectation()/]['valid'.apply_attributeFinal()/] = ['valid'.apply_parameterMethodClassicIn()/];
+          [any.prefixAffectation()/]['ocsp responses'.apply_attributeFinal()/] = copyByteArrays(['ocsp responses'.apply_parameterMethodClassicIn()/]);
+          [any.prefixAffectation()/]['crls'.apply_attributeFinal()/] = ['copy byte arrays'.apply_methodDefault()/](['crls'.apply_parameterMethodClassicIn()/]);
+          [any.prefixAffectation()/]['certificates'.apply_attributeFinal()/] = ['copy byte arrays'.apply_methodDefault()/](['certificates'.apply_parameterMethodClassicIn()/]);
+      }
+      
+      /**
+       * Crée une copie défensive d'une collection de tableaux binaires.
+       *
+       * @param p_values les tableaux binaires à copier
+       * @return une nouvelle collection contenant des copies des tableaux
+       */
+      private static List<byte['['/][']'/]> ['copy byte arrays'.apply_methodDefault()/]
+          (final List<byte['['/][']'/]> ['values'.apply_parameterMethodClassicIn()/]) {
+          if (['values'.apply_parameterMethodClassicIn()/] == null) {
+              return List.of();
+          }
+          return ['values'.apply_parameterMethodClassicIn()/].stream()
+             .map(byte['['/][']'/]::clone).toList();
+      }
+      
+      /**
+       * Retourne le jeton d'horodatage électronique brut.
+       *
+       * Une copie du tableau est retournée afin de préserver l'immuabilité
+       * de l'objet.
+       *
+       * @return une copie du jeton d'horodatage
+       */
+      public byte['['/][']'/] ['token'.apply_methodGet()/]() {
+          return [any.prefixAffectation()/]['token'.apply_attributeFinal()/].clone();
+      }
+      
+      /**
+       * Retourne l'empreinte cryptographique du document horodaté.
+       *
+       * @return l'empreinte cryptographique du document
+       */
+      public String ['document hash'.apply_methodGet()/]() {
+          return [any.prefixAffectation()/]['document hash'.apply_attributeFinal()/];
+      }
+      
+      /**
+       * Retourne l'algorithme utilisé pour calculer l'empreinte du document.
+       *
+       * @return l'algorithme de hachage
+       */
+      public String ['hash algorithm'.apply_methodGet()/]() {
+          return [any.prefixAffectation()/]['hash algorithm'.apply_attributeFinal()/];
+      }
+      
+      /**
+       * Retourne la date et l'heure certifiées par le fournisseur d'horodatage.
+       *
+       * @return la date et l'heure de l'horodatage
+       */
+      public Instant ['timestamp'.apply_methodGet()/]() {
+          return [any.prefixAffectation()/]['timestamp'.apply_attributeFinal()/];
+      }
+      
+      /**
+       * Retourne l'identifiant du fournisseur ayant réalisé l'horodatage.
+       *
+       * @return l'identifiant du fournisseur
+       */
+      public String ['provider'.apply_methodGet()/]() {
+          return [any.prefixAffectation()/]['provider'.apply_attributeFinal()/];
+      }
+      
+      /**
+       * Indique si le jeton d'horodatage a été validé.
+       *
+       * @return {@code true} si le jeton est valide, {@code false} sinon
+       */
+      public boolean ['is valid()'.apply_methodGet()/] {
+          return [any.prefixAffectation()/]['valid'.apply_attributeFinal()/];
+      }
+      
+      /**
+       * Retourne les réponses OCSP utilisées lors de la validation.
+       *
+       * @return une copie des réponses OCSP
+       */
+      public List<byte['['/][']'/]> ['ocsp responses'.apply_methodGet()/]() {
+          return ['copy byte arrays'.apply_methodDefault()/]([any.prefixAffectation()/]['ocsp responses'.apply_attributeFinal()/]);
+      }
+      
+      /**
+       * Retourne les listes de révocation utilisées lors de la validation.
+       *
+       * @return une copie des listes de révocation
+       */
+      public List<byte['['/][']'/]> ['crls'.apply_methodGet()/]() {
+          return ['copy byte arrays'.apply_methodDefault()/]([any.prefixAffectation()/]['crls'.apply_attributeFinal()/]);
+      }
+      
+      /**
+       * Retourne les certificats utilisés lors de la validation de la chaîne de
+       * certification.
+       *
+       * @return certificats de la chaîne de certification
+       */
+      public List<byte['['/][']'/]> ['certificates'.apply_methodGet()/]() {
+          return ['copy byte arrays'.apply_methodDefault()/]([any.prefixAffectation()/]['certificates'.apply_attributeFinal()/]);
+      }
+  }
+[/template]
+
+[comment écriture de l'implémentation de récupération des propriétés pour les signatures d'un document./]
+[template public documentSignPropertiesImpl(any : ecore::EObject)]
+  [any.classHeader(any.namePackageSignatureBase())/]
+  
+  import org.springframework.boot.context.properties.ConfigurationProperties;
+  import org.springframework.stereotype.Component;
+  
+  /**
+   * Propriétés de configuration des services de signature électronique et
+   * d'horodatage.
+   *
+   * @Author : [any.nameAuthor()/]
+   */
+  @Component
+  @ConfigurationProperties(prefix = "sign")
+  public class [any.nameClassDocumentSignPropertiesImpl()/] {
+      
+      ['Algorithme utilisé pour le calcul des empreintes cryptographiques'.commentSingleLine()/]
+      private String hashAlgorithm;
+      
+      ['Identifiant du fournisseur d\'horodatage utilisé'.commentSingleLine()/]
+      private String timestampProvider;
+      
+      ['Adresse du service d\'horodatage'.commentSingleLine()/]
+      private String timestampUrl;
+      
+      ['Identifiant utilisé pour l\'authentification auprès du fournisseur'.commentSingleLine()/]
+      private String timestampUsername;
+      
+      ['Mot de passe utilisé pour l\'authentification auprès du fournisseur'.commentSingleLine()/]
+      private String timestampPassword;
+      
+      ['Identifiant du fournisseur de signature électronique utilisé'.commentSingleLine()/]
+      private String signatureProvider;
+      
+      ['Adresse du service de signature électronique'.commentSingleLine()/]
+      private String signatureUrl;
+      
+      ['Identifiant utilisé pour l\'authentification auprès du fournisseur'.commentSingleLine()/]
+      private String signatureUsername;
+      
+      ['Mot de passe utilisé pour l\'authentification auprès du fournisseur'.commentSingleLine()/]
+      private String signaturePassword;
+      
+      ['Délai maximal d\'établissement connexion avec un fournisseur (en secondes)'.commentSingleLine()/]
+      private int connectionTimeout;
+      
+      ['Délai maximal d\'attente d\'une réponse d\'un fournisseur (en secondes)'.commentSingleLine()/]
+      private int readTimeout;
+      
+      ['Indique si la validation des signatures électroniques est activée'.commentSingleLine()/]
+      private boolean validationEnabled;
+      
+      ['Indique si la vérification des informations de révocation des certificats est activée'.commentSingleLine()/]
+      private boolean validationRevocationEnabled;
+      
+      ['Indique si la récupération des informations nécessaires à la validation à long terme est activée'.commentSingleLine()/]
+      private boolean validationExtendedEnabled;
+      
+      ['Indique si la conservation des éléments de preuve des opérations de signature est activée'.commentSingleLine()/]
+      private boolean evidenceEnabled;
+      
+      ['Source des informations cryptographiques'.commentSingleLine()/]
+      private String signatureKeySource = "PKCS12";
+      
+      ['Chemin du magasin de clés contenant le certificat et la clé privée'.commentSingleLine()/]
+      private String signatureKeystoreLocation;
+      
+      ['Type du magasin de clés'.commentSingleLine()/]
+      private String signatureKeystoreType = "PKCS12";
+      
+      ['Mot de passe du magasin de clés'.commentSingleLine()/]
+      private String signatureKeystorePassword;
+      
+      ['Alias de la clé privée dans le magasin'.commentSingleLine()/]
+      private String signatureKeyAlias;
+      
+      ['Mot de passe de la clé privée'.commentSingleLine()/]
+      private String signatureKeyPassword;
+      
+      public String getTimestampProvider() {
+        return [any.prefixAffectation()/]timestampProvider;
+      }
+      
+      public void setTimestampProvider(final String ['provider'.apply_parameterMethodClassicIn()/]) {
+        [any.prefixAffectation()/]timestampProvider = ['provider'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getTimestampUrl() {
+        return [any.prefixAffectation()/]timestampUrl;
+      }
+      
+      public void setTimestampUrl(final String ['url'.apply_parameterMethodClassicIn()/]) {
+        [any.prefixAffectation()/]timestampUrl = ['url'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getTimestampUsername() {
+        return [any.prefixAffectation()/]timestampUsername;
+      }
+      
+      public void setTimestampUsername(final String ['user name'.apply_parameterMethodClassicIn()/]) {
+        [any.prefixAffectation()/]timestampUsername = ['user name'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getTimestampPassword() {
+        return [any.prefixAffectation()/]timestampPassword;
+      }
+      
+      public void setTimestampPassword(final String ['password'.apply_parameterMethodClassicIn()/]) {
+        [any.prefixAffectation()/]timestampPassword = ['password'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getHashAlgorithm() {
+          return [any.prefixAffectation()/]hashAlgorithm;
+      }
+      
+      public void setHashAlgorithm(final String ['hash algorithm'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]hashAlgorithm = ['hash algorithm'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getSignatureProvider() {
+          return [any.prefixAffectation()/]signatureProvider;
+      }
+      
+      public void setSignatureProvider(final String ['signature provider'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]signatureProvider = ['signature provider'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getSignatureUrl() {
+          return [any.prefixAffectation()/]signatureUrl;
+      }
+      
+      public void setSignatureUrl(final String ['signature url'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]signatureUrl = ['signature url'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getSignatureUsername() {
+          return [any.prefixAffectation()/]signatureUsername;
+      }
+      
+      public void setSignatureUsername(final String ['signature user name'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]signatureUsername = ['signature user name'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getSignaturePassword() {
+          return [any.prefixAffectation()/]signaturePassword;
+      }
+      
+      public void setSignaturePassword(final String ['signature password'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]signaturePassword = ['signature password'.apply_parameterMethodClassicIn()/];
+      }
+      
+        public int getConnectionTimeout() {
+          return [any.prefixAffectation()/]connectionTimeout;
+      }
+      
+      public void setConnectionTimeout(final int ['connection timeout'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]connectionTimeout = ['connection timeout'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public int getReadTimeout() {
+          return [any.prefixAffectation()/]readTimeout;
+      }
+      
+      public void setReadTimeout(final int ['read timeout'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]readTimeout = ['read timeout'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public boolean isValidationEnabled() {
+          return [any.prefixAffectation()/]validationEnabled;
+      }
+      
+      public void setValidationEnabled(final boolean ['validation enabled'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]validationEnabled = ['validation enabled'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public boolean isValidationRevocationEnabled() {
+          return [any.prefixAffectation()/]validationRevocationEnabled;
+      }
+      
+      public void setValidationRevocationEnabled(final boolean ['validation revocation enabled'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]validationRevocationEnabled = ['validation revocation enabled'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public boolean isValidationExtendedEnabled() {
+          return [any.prefixAffectation()/]validationExtendedEnabled;
+      }
+      
+      public void setValidationExtendedEnabled(final boolean ['validation extended enabled'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]validationExtendedEnabled = ['validation extended enabled'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public boolean isEvidenceEnabled() {
+          return [any.prefixAffectation()/]evidenceEnabled;
+      }
+      
+      public void setEvidenceEnabled(final boolean ['evidence enabled'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]evidenceEnabled = ['evidence enabled'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getSignatureKeySource() { 
+          return [any.prefixAffectation()/]signatureKeySource;
+      }
+      
+      public void setSignatureKeySource(final String ['signature key source'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]signatureKeySource = ['signature key source'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getSignatureKeystoreLocation() {
+          return [any.prefixAffectation()/]signatureKeystoreLocation;
+      }      
+      public void setSignatureKeystoreLocation(final String ['signature keystore location'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]signatureKeystoreLocation = ['signature keystore location'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getSignatureKeystoreType() {
+          return [any.prefixAffectation()/]signatureKeystoreType;
+      }
+      
+      public void setSignatureKeystoreType(final String ['signature keystore type'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]signatureKeystoreType = ['signature keystore type'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getSignatureKeystorePassword() {
+          return [any.prefixAffectation()/]signatureKeystorePassword;
+      }
+      
+      public void setSignatureKeystorePassword(final String ['signature keystore password'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]signatureKeystorePassword = ['signature keystore password'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getSignatureKeyAlias() {
+          return [any.prefixAffectation()/]signatureKeyAlias;
+      }
+      
+      public void setSignatureKeyAlias(final String ['signature key alias'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]signatureKeyAlias = ['signature key alias'.apply_parameterMethodClassicIn()/];
+      }
+      
+      public String getSignatureKeyPassword() {
+          return [any.prefixAffectation()/]signatureKeyPassword;
+      }
+      
+      public void setSignatureKeyPassword(final String ['signature key password'.apply_parameterMethodClassicIn()/]) {
+          [any.prefixAffectation()/]signatureKeyPassword = ['signature key password'.apply_parameterMethodClassicIn()/];
+      }
+  }
+[/template]
+
+[comment écriture de l'implémentation de la classe utilitaire pour les signatures et horodatage d'un document./]
+[template public documentSignUtilsImpl(any : ecore::EObject)]
+  [any.classHeader(any.namePackageSignatureBase())/]
+  
+  import java.io.ByteArrayInputStream;
+  import java.io.IOException;
+  import org.apache.tika.Tika;
+  import java.security.MessageDigest;
+  import java.security.NoSuchAlgorithmException;
+  import java.util.HexFormat;
+  
+  /**
+   * Classe utilitaire pour la validation des documents avant leur traitement
+   * par les services de signature électronique et d'horodatage.
+   *
+   * @Author : [any.nameAuthor()/]
+   */
+  public final class [any.nameClassDocumentSignUtilsImpl()/] {
+    
+    ['Instance de Tika utilisée pour la détection des formats des documents'.commentSingleLine()/]
+    private static final Tika ['tika'.apply_attributeFinalStatic()/] = new Tika();
+    
+    /**
+     * Constructeur privé pour empêcher l'instanciation de cette classe
+     * utilitaire.
+     */
+    private [any.nameClassDocumentSignUtilsImpl()/]() {
+      // RAS.
+    }
+    
+    /**
+     * Vérifie que le document possède un contenu exploitable et que son
+     * format peut être identifié.
+     *
+     * @param ['content'.apply_parameterMethodClassicIn()/] le contenu du document
+     * @throws IllegalArgumentException si le document est invalide ou si son
+     *         format ne peut pas être identifié
+     */
+    public static void ['validate'.apply_methodDefault()/](final byte['['/][']'/] ['content'.apply_parameterMethodClassicIn()/]) {
+        
+        if (['content'.apply_parameterMethodClassicIn()/] == null || ['content'.apply_parameterMethodClassicIn()/].length == 0) {
+            throw new IllegalArgumentException("Le contenu du document ne peut pas être null ou vide.");
+        }
+        
+        String ['mime type'.apply_variableDefault()/] = ['detect mime type'.apply_methodDefault()/] 
+            (['content'.apply_parameterMethodClassicIn()/]);
+            
+        if ("application/octet-stream".equals(['mime type'.apply_variableDefault()/])) {
+            throw new IllegalArgumentException("Le format du document n'a pas pu être identifié.");
+        }
+    }
+    
+    /**
+     * Détermine le type MIME d'un document à partir de son contenu.
+     *
+     * @param ['content'.apply_parameterMethodClassicIn()/] le contenu du document
+     * @return le type MIME identifié
+     * @throws IllegalArgumentException si le contenu est null ou vide
+     */
+    public static String ['detect mime type'.apply_methodDefault()/](final byte['['/][']'/] ['content'.apply_parameterMethodClassicIn()/]) 
+    {
+        if (['content'.apply_parameterMethodClassicIn()/] == null || ['content'.apply_parameterMethodClassicIn()/].length == 0) {
+           throw new IllegalArgumentException("Le contenu du document ne peut pas être null ou vide.");
+        }
+        return ['tika'.apply_attributeFinalStatic()/].detect(['content'.apply_parameterMethodClassicIn()/]);
+    }
+    
+    /**
+     * Calcul de l'empreinte cryptographique d'un document.
+     *
+     * L'algorithme utilisé est fourni par la configuration du framework.
+     * L'empreinte est retournée sous forme d'une chaîne hexadécimale.  
+     *
+     * @param ['content'.apply_parameterMethodClassicIn()/] le contenu du document
+     * @param ['algorithm'.apply_parameterMethodClassicIn()/] l'algorithme de hachage à utiliser
+     * @return l'empreinte cryptographique du document
+     * @throws IllegalArgumentException si le contenu ou l'algorithme est invalide
+     * @throws IllegalStateException si l'algorithme demandé n'est pas disponible
+     */
+    public static String ['calculate hash'.apply_methodDefault()/] (final byte['['/][']'/] ['content'.apply_parameterMethodClassicIn()/], 
+       final String ['algorithm'.apply_parameterMethodClassicIn()/]) {
+       
+       if (['content'.apply_parameterMethodClassicIn()/] == null || ['content'.apply_parameterMethodClassicIn()/].length == 0) {
+         throw new IllegalArgumentException("Le contenu du document ne peut pas être null.");
+       }
+       
+       if (['algorithm'.apply_parameterMethodClassicIn()/] == null || ['algorithm'.apply_parameterMethodClassicIn()/].isBlank()) {
+         throw new IllegalArgumentException("L'algorithme de hachage doit être renseigné.");
+       }
+       
+      try {
+         MessageDigest ['digest'.apply_variableDefault()/] = MessageDigest.getInstance(['algorithm'.apply_parameterMethodClassicIn()/]);
+         return HexFormat.of().formatHex(['digest'.apply_variableDefault()/].digest(['content'.apply_parameterMethodClassicIn()/]));
+      } catch (NoSuchAlgorithmException ['e'.apply_variableDefault()/]) {
+          throw new IllegalStateException(
+            "L'algorithme de hachage '" + ['algorithm'.apply_parameterMethodClassicIn()/] + "' n'est pas disponible."
+            , ['e'.apply_variableDefault()/]);
+      }
+    }
+  }
+[/template]
 
 [comment écriture de l'implémentation pour la classe de configuration Push (stomp)./]
 [template public rsPushServiceImpl(any : ecore::EObject)]

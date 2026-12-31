@@ -70,6 +70,7 @@ public class PropertiesWizardStartPage extends PropertiesWizardPage<Control> {
 	private String _rsApiLog = "";
 	private String _rsAuthLog = "";
 	private String _rsPush = "";
+	private String _rsSign = "";
 
 	// Pas en String car ne vas pas dans les propriétés.
 	private boolean _displayReadme;
@@ -124,19 +125,22 @@ public class PropertiesWizardStartPage extends PropertiesWizardPage<Control> {
 				"Ensemble des informations structurantes pour la création du projet.");
 
 		Group database2 = addGroup(containers.get("database"), "Options",
-				"Ensemble des informations structurantes pour la création et la gestion de la(ou des) base(s) de données.");
+				"Ensemble des informations structurantes pour la création "
+						+ "et la gestion de la(ou des) base(s) de données.");
 
 		Group database3 = addGroup(containers.get("database"), "Champs automatiques",
-				"Définition des champs transverses à rajouter automatiquement pour toutes les entités persistantes.",
+				"Définition des champs transverses à rajouter automatiquement "
+						+ " pour toutes les entités persistantes.",
 				new GridLayout(1, false));
 
 		Group document1 = addGroup(containers.get("project"), "Post création",
-				"Liste des opéarations à effectuer suite à la création du projet");
+				"Liste des opérations à effectuer suite à la création du projet");
 
 		Group options1 = addGroup(containers.get("options"), "Règles de gestion",
 				"Ensemble des options pour les règles de gestion.");
 
-		Group options2 = addGroup(containers.get("options"), "Autre", "tooltip");
+		Group options2 = addGroup(containers.get("options"), "Autre",
+				"Ensemble des options " + " pour les services rest.");
 
 		registerWidget("cb_database", containers.get("database"));
 		registerWidget("txt_project", addTextApplication(project1));
@@ -148,23 +152,28 @@ public class PropertiesWizardStartPage extends PropertiesWizardPage<Control> {
 		registerWidget("cb_databases", addDatabases(project2));
 		registerWidget("ck_displayReadme", addCheckBoxReadme(document1));
 		registerWidget("txt_sqlTPrefix", addTextDbTablePrefix(database2));
+
 		// registerWidget("txt_sqlTSpace", addTextDbTableSpace(database2));
 		registerWidget("txt_sqlTSpace", addTextDbTableSchema(database2));
 		registerWidget("txt_reqPrefix", addTextReqPrefix(options1));
 		registerWidget("txt_reqLevel", addTextReqLevel(options1));
 		registerWidget("cb_reqInitVerion", addComboReqInitVersion(options1));
-		registerWidget("ck_jerseyCdi", addCheckBoxCdi(options2));
+
+		// registerWidget("ck_jerseyCdi", addCheckBoxCdi(options2));
 		registerWidget("ck_ssoMinarm", addCheckBoxSSOAuth(options2));
 		registerWidget("ck_idorCtrl1", addCheckBoxIDORControl1(options2));
 		registerWidget("ck_idorCtrl2", addCheckBoxIDORControl2(options2));
 		registerWidget("ck_rsApiLog", addCheckBoxApiLog(options2));
 		registerWidget("ck_rsAuthLog", addCheckBoxAuthLog(options2));
 		registerWidget("ck_rsPush", addCheckBoxPush(options2));
+		registerWidget("ck_rsSign", addCheckBoxSign(options2));
+
 		// registerWidget("ck_fileConfig", addCheckBoxSpi4jConfig(options2));
 		// registerWidget("ck_fetchStrategy", addCheckBoxFetchStrategy(options2));
 		// registerWidget("ck_security", addCheckBoxSecurity(options2));
 		// registerWidget("ck_crud", addCheckBoxCrud(options2));
 		// registerWidget("ck_batch", addCheckBoxBatch(options2));
+
 		registerWidget("grp_project1", project1);
 		registerWidget("grp_project2", project2);
 		registerWidget("grp_database2", database2);
@@ -198,11 +207,12 @@ public class PropertiesWizardStartPage extends PropertiesWizardPage<Control> {
 		_rsApiLog = "false";
 		_rsAuthLog = "false";
 		_rsPush = "false";
+		_rsSign = "false";
 		_spi4jSecurity = "false";
 		_projectCrud = "false";
 		_displayReadme = true;
 
-		getWidget("ck_jerseyCdi").setEnabled(false);
+		// getWidget("ck_jerseyCdi").setEnabled(false);
 		// getWidget("ck_fileConfig").setEnabled(false);
 		// getWidget("ck_fetchStrategy").setEnabled(false);
 		// getWidget("ck_security").setEnabled(false);
@@ -590,6 +600,7 @@ public class PropertiesWizardStartPage extends PropertiesWizardPage<Control> {
 	 * @param p_parent le composite parent sur lequel accrocher le composant.
 	 * @return
 	 */
+	@SuppressWarnings("unused")
 	private Button addCheckBoxCdi(final Composite p_parent) {
 		Button cbx = addCheckBox(p_parent, "Api REST - Utilisation de l'injection CDI", "");
 		return cbx;
@@ -755,6 +766,37 @@ public class PropertiesWizardStartPage extends PropertiesWizardPage<Control> {
 					_rsPush = "true";
 				} else {
 					_rsPush = "false";
+				}
+			}
+		});
+		return cbx;
+	}
+
+	/**
+	 * Demande l'activation des services de signature électronique et d'horodatage
+	 * pour les services REST.
+	 *
+	 * Lorsque les services sont activés, les documents peuvent être sécurisés
+	 * automatiquement par signature électronique, cachet organisationnel et
+	 * horodatage, selon les besoins des applications métier.
+	 *
+	 * La sélection de la case met à jour la propriété {@code _rsSign} avec la
+	 * valeur {@code "true"} ou {@code "false"}.
+	 *
+	 * @param p_parent le composite parent dans lequel ajouter la case à cocher
+	 * @return le bouton représentant la case à cocher des services de signature et
+	 *         d'horodatage
+	 */
+	private Button addCheckBoxSign(final Composite p_parent) {
+		Button cbx = addCheckBox(p_parent, "Api REST - Activation des services de signature et horodatage",
+				"Active la sécurisation électronique des documents (signature, cachet et horodatage).");
+		cbx.addSelectionListener(new SelectionAdapter() {
+			public void widgetSelected(final SelectionEvent p_e) {
+				boolean v_selected = ((Button) p_e.getSource()).getSelection();
+				if (v_selected) {
+					_rsSign = "true";
+				} else {
+					_rsSign = "false";
 				}
 			}
 		});
@@ -1029,7 +1071,8 @@ public class PropertiesWizardStartPage extends PropertiesWizardPage<Control> {
 		enable(getWidget("ck_rsApiLog"));
 		enable(getWidget("ck_rsAuthLog"));
 		enable(getWidget("ck_rsPush"));
-		disable(getWidget("ck_jerseyCdi"));
+		enable(getWidget("ck_rsSign"));
+		// disable(getWidget("ck_jerseyCdi"));
 		// disable(getWidget("ck_fileConfig"));
 		// disable(getWidget("ck_fetchStrategy"));
 		// disable(getWidget("ck_security"));
@@ -1038,7 +1081,7 @@ public class PropertiesWizardStartPage extends PropertiesWizardPage<Control> {
 
 		if ("spi4j".equalsIgnoreCase(_typeFramework)) {
 			disable(getWidget("ck_ssoMinarm"));
-			enable(getWidget("ck_jerseyCdi"));
+			// enable(getWidget("ck_jerseyCdi"));
 			// enable(getWidget("ck_fileConfig"));
 			// enable(getWidget("ck_fetchStrategy"));
 			// enable(getWidget("ck_security"));
@@ -1053,6 +1096,7 @@ public class PropertiesWizardStartPage extends PropertiesWizardPage<Control> {
 			disable(getWidget("ck_rsApiLog"));
 			disable(getWidget("ck_rsAuthLog"));
 			disable(getWidget("ck_rsPush"));
+			disable(getWidget("ck_rsSign"));
 		}
 		if ("client".equalsIgnoreCase(_typeProject)) {
 			disable(getWidget("grp_database2"));
@@ -1065,6 +1109,7 @@ public class PropertiesWizardStartPage extends PropertiesWizardPage<Control> {
 			disable(getWidget("ck_rsApiLog"));
 			disable(getWidget("ck_rsAuthLog"));
 			disable(getWidget("ck_rsPush"));
+			disable(getWidget("ck_rsSign"));
 		}
 	}
 
@@ -1284,6 +1329,14 @@ public class PropertiesWizardStartPage extends PropertiesWizardPage<Control> {
 	 */
 	public String getRsPush() {
 		return _rsPush;
+	}
+
+	/**
+	 * 
+	 * @return
+	 */
+	public String getRsSign() {
+		return _rsSign;
 	}
 
 	/**

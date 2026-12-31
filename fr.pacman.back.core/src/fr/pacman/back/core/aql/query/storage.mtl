@@ -3,6 +3,7 @@
 				    'http://www.obeonetwork.org/dsl/soa/4.0.0')/]
 
 [import fr::pacman::back::core::aql::query::operation/]
+[import fr::pacman::back::core::service::AnnotationUtils/]
 
 [comment vérifie si on peut écrire automatiquement le download d'un document S3./]
 [query public canWriteS3Get(o : soa::Operation) : Boolean = o.verb = soa::Verb::GET and o.hasOutput() and o.hasInputs() 
@@ -20,3 +21,9 @@
 
 [comment vérifie si il est possible d'écrire automatiquement l'opération S3./]
 [query public canWriteS3Operation(o : soa::Operation) : Boolean = o.canWriteS3Delete() or o.canWriteS3Get() or o.canWriteS3Post()/]
+
+[comment vérifie si il est possible d'écrire directement l'appel à au service interne d'horodatage./]
+[query public canWriteS3Timestamp(o : soa::Operation) : Boolean = o.canWriteS3Post() and o.has_metaS3Timestamp()/]
+
+[comment vérifie si il est possible d'écrire directement l'appel à au service interne de signature./]
+[query public canWriteS3Signature(o : soa::Operation) : Boolean = o.canWriteS3Post() and o.has_metaS3Signature()/]

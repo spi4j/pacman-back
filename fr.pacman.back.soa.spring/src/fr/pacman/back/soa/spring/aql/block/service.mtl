@@ -431,7 +431,12 @@
     import [s.namePackageProject()/].[s.namePackageApplicationBase()/].[s.nameClassS3ConfigImpl()/];
     import [s.namePackageProject()/].[s.namePackageOutItf()/].[s.nameClassServiceOutItf()/];
     import [s.namePackageProject()/].[s.namePackageCommonBase()/].[s.nameClassAnnotationOut()/];
-    import [s.namePackageProject()/].[s.namePackageCommonException()/].[s.nameClassNotImplementedExceptionImpl()/];  
+    import [s.namePackageProject()/].[s.namePackageCommonBase()/].[s.nameClassAnnotationTrans()/];
+    import [s.namePackageProject()/].[s.namePackageCommonException()/].[s.nameClassNotImplementedExceptionImpl()/];
+    import [s.namePackageProject()/].[s.namePackageSignatureBase()/].[s.nameClassDocumentSignTimestampServiceImpl()/];
+    import [s.namePackageProject()/].[s.namePackageSignatureBase()/].[s.nameClassDocumentSignTimestampResultImpl()/];
+    import [s.namePackageProject()/].[s.namePackageSignatureBase()/].[s.nameClassDocumentSignServiceImpl()/];
+    import [s.namePackageProject()/].[s.namePackageSignatureBase()/].[s.nameClassDocumentSignResultImpl()/];
     
   [/protected]
   
@@ -452,6 +457,16 @@
       ['Gestionnaire de persistance jpa'.commentSingleLine()/]
       private final EntityManager ['entity manager'.apply_attributeFinal()/];
       
+      [if (s.isTimestampService())]
+        ['Service interne d\'horodatage pour le document'.commentSingleLine()/]
+        private final [s.nameClassDocumentSignTimestampServiceImpl()/] ['timestamp service'.apply_attributeFinal()/];
+      [/if]
+      
+      [if (s.isSignatureService())]
+        ['Service interne de signature pour le document'.commentSingleLine()/]
+        private final [s.nameClassDocumentSignServiceImpl()/] ['signature service'.apply_attributeFinal()/];
+      [/if]
+      
       /**
        * Constructeur permettant l'injection du client technique responsable
        * des opérations de communication avec le système de stockage externe.
@@ -461,20 +476,38 @@
        * @param ['props storage'.apply_parameterMethodClassicIn()/] propriétés utilisées pour accéder 
        *     au système de stockage.
        * @param ['entity manager'.apply_parameterMethodClassicIn()/] gestionnaire de persistance jpa.
+       [if (s.isTimestampService())]
+         * @param ['timestamp service'.apply_parameterMethodClassicIn()/] service interne d'horodatage.
+       [/if]
+       [if (s.isSignatureService())]
+         * @param ['signature service'.apply_parameterMethodClassicIn()/] service interne de signature.
+       [/if]
        */
       @Autowired
-      public [s.nameClassServiceOutImpl('s3')/](final [s.nameClassS3ConfigImpl()/].['s3 client factory'.apply_classDefault()/] 
-        ['client storage'.apply_parameterMethodClassicIn()/], final [s.nameClassS3PropsImpl()/] ['props storage'.apply_parameterMethodClassicIn()/], 
-        final EntityManager ['entity manager'.apply_parameterMethodClassicIn()/])
+      public [s.nameClassServiceOutImpl('s3')/](
+        final [s.nameClassS3ConfigImpl()/].['s3 client factory'.apply_classDefault()/] ['client storage'.apply_parameterMethodClassicIn()/], 
+        final [s.nameClassS3PropsImpl()/] ['props storage'.apply_parameterMethodClassicIn()/], 
+        final EntityManager ['entity manager'.apply_parameterMethodClassicIn()/] 
+        [if (s.isTimestampService())], 
+          final [s.nameClassDocumentSignTimestampServiceImpl()/] ['timestamp service'.apply_parameterMethodClassicIn()/]
+        [/if] 
+        [if (s.isSignatureService())], 
+          final [s.nameClassDocumentSignServiceImpl()/] ['signature service'.apply_parameterMethodClassicIn()/]
+        [/if])
       {
          [s.prefixAffectation()/]['client storage'.apply_attributeFinal()/] = ['client storage'.apply_parameterMethodClassicIn()/];
          [s.prefixAffectation()/]['props storage'.apply_attributeFinal()/] = ['props storage'.apply_parameterMethodClassicIn()/];
          [s.prefixAffectation()/]['entity manager'.apply_attributeFinal()/] = ['entity manager'.apply_parameterMethodClassicIn()/];
+         [if (s.isTimestampService())][s.prefixAffectation()/]['timestamp service'.apply_attributeFinal()/] = ['timestamp service'.apply_parameterMethodClassicIn()/];[/if]
+         [if (s.isSignatureService())][s.prefixAffectation()/]['signature service'.apply_attributeFinal()/] = ['signature service'.apply_parameterMethodClassicIn()/];[/if]
       }
-
+      
       [for (o : soa::Operation | s.ownedInterface.ownedOperations)]
         [if (o.fsd())]
           [o.commentOperation()/]
+          [protected ((o.name() + '-annotations').protectedId()) startTagPrefix('// ') endTagPrefix('// ')]
+            [if (o.has_metaS3Timestamp())]@Transactionnal[/if]
+          [/protected]
           @Override
           [o.writePersistSignature()/]
           {
@@ -485,6 +518,7 @@
                   try 
                   {
                     [if (o.canWriteS3Get())][o.writeS3Get()/][/if]
+                    [if (o.canWriteS3Timestamp())][o.writeS3Timestamp()/][/if]
                     [if (o.canWriteS3Post())][o.writeS3Post()/][/if]
                     [if (o.canWriteS3Delete())][o.writeS3Delete()/][/if]
                   } catch (Exception ['exception'.apply_parameterMethodClassicIn()/])
@@ -1239,7 +1273,58 @@
   else if (f.flowType = soa::FlowType::AUTHORIZATIONCODE) then 'authorizationCode ' 
   else if (f.flowType = soa::FlowType::PASSWORD) then 'password' 
   else f.cNoModelisation() endif endif endif endif/]
+
+[comment écriture de l'appel au service interne d'horodatage pour les documents./]
+[query private writeS3Timestamp(o : soa::Operation) : String = o.nameClassDocumentSignTimestampResultImpl() + ' ' + 'timestamp result'.apply_variableDefault() 
+  + ' = ' + o.prefixAffectation() + 'timestamp service'.apply_attributeFinal() + '.' + 'timestamp'.apply_methodDefault() + '(' + o.input
+  ->select(p | 'S3DocumentIn'.equalsIgnoreCase(p.type.name))->first().name().apply_parameterMethodClassicIn() + '.readAllBytes());'/]
   
+[comment écriture du stockage pour l'ensemble des éléments de preuve de l'horodatage du document (jeton/certificats/ocsp/ctrl) (ultra bourrin mais fait le job)./]
+[query private writeS3SignatureStorage(o : soa::Operation) : String = 'byte[] ' + 'document bytes'.apply_variableDefault() + ' = ' + o.input->select
+  (p | 'S3DocumentIn'.equalsIgnoreCase(p.type.name))->first().name().apply_parameterMethodClassicIn() + '.readAllBytes();' + o.lineSeparator()  + 'byte[] ' 
+  + 'signature'.apply_variableDefault() + ' = ' + o.prefixAffectation() + 'signature service'.apply_attributeFinal() + '.' + 'sign'.apply_methodDefault() 
+  + '(' + 'document bytes'.apply_variableDefault() + ');' + o.lineSeparator()  + o.lineSeparator() + o.nameClassS3InputParamsImpl() + ' ' 
+  + 'signature content'.apply_variableDefault() + ' = ' + o.nameClassS3InputParamsImpl() + '.builder().' + 'with key'.apply_methodDefault() 
+  + '(' + o.input->select(p | 'S3DocumentName'.equalsIgnoreCase(p.type.name))->first().name().apply_parameterMethodClassicIn() + ').' + 'with bucket'.apply_methodDefault() 
+  + '(' + 'props storage'.apply_attributeFinal() + '.' + 'bucket'.apply_methodGet() + '())' +  '.' + 'with content type'.apply_methodDefault() + '("application/pkcs7-signature")' 
+  + '.' + 'with content'.apply_methodDefault() + '(new ByteArrayInputStream(' + 'signature'.apply_variableDefault() + ')).build();' + o.lineSeparator() 
+  + 'client storage'.apply_attributeFinal() + '.' + 'upload'.apply_methodDefault() + '(' + 'signature content'.apply_variableDefault() + ');'/]
+  
+[comment écriture du stockage pour l'ensemble des éléments de preuve de l'horodatage du document (jeton/certificats/ocsp/ctrl) (ultra bourrin mais fait le job)./]
+[query private writeS3TimestampStorage(o : soa::Operation) : String = 
+  o.nameClassS3InputParamsImpl() + ' ' + 'token content'.apply_variableDefault() + ' = ' + o.nameClassS3InputParamsImpl() + '.builder().' 
+  + 'with key'.apply_methodDefault() + '(' + o.input->select(p | 'S3DocumentName'.equalsIgnoreCase(p.type.name))->first().name().apply_parameterMethodClassicIn() 
+  + ' + ".tsr").' + 'with bucket'.apply_methodDefault() + '(' + 'props storage'.apply_attributeFinal() + '.' + 'bucket'.apply_methodGet() + '())' + '.' 
+  + 'with content'.apply_methodDefault() + '(new ByteArrayInputStream(' + 'timestamp result'.apply_attributeFinal() + '.' + 'token'.apply_methodGet() 
+  + '())).build();' + o.lineSeparator() + 'client storage'.apply_attributeFinal() + '.' + 'upload'.apply_methodDefault() + '(' 
+  + 'token content'.apply_variableDefault() + ');' + o.lineSeparator() + ' ' + o.lineSeparator()
+  
+  + 'for (int i = 0; i < ' + 'timestamp result'.apply_variableDefault() + '.' + 'certificates'.apply_methodGet() + '().size(); i++) {'
+  + o.nameClassS3InputParamsImpl() + ' ' + 'certificates content'.apply_variableDefault() + ' = ' + o.nameClassS3InputParamsImpl() + '.builder().' 
+  + 'with key'.apply_methodDefault() + '(' + o.input->select(p | 'S3DocumentName'.equalsIgnoreCase(p.type.name))->first().name().apply_parameterMethodClassicIn() 
+  + ' + ".certificates/" + i + ".cer").' + 'with bucket'.apply_methodDefault() + '(' + 'props storage'.apply_attributeFinal() + '.' + 'bucket'.apply_methodGet() + '())' + '.' 
+  + 'with content'.apply_methodDefault() + '(new ByteArrayInputStream(' + 'timestamp result'.apply_attributeFinal() + '.' + 'certificates'.apply_methodGet() 
+  + '().get(i))).build();' + o.lineSeparator() + 'client storage'.apply_attributeFinal() + '.' + 'upload'.apply_methodDefault() + '(' 
+  + 'certificates content'.apply_variableDefault() + ');}' + o.lineSeparator() + ' ' + o.lineSeparator()
+  
+  + 'for (int i = 0; i < ' + 'timestamp result'.apply_variableDefault() + '.' + 'ocsp responses'.apply_methodGet() + '().size(); i++) {'
+  + o.nameClassS3InputParamsImpl() + ' ' + 'ocsp content'.apply_variableDefault() + ' = ' + o.nameClassS3InputParamsImpl() + '.builder().' 
+  + 'with key'.apply_methodDefault() + '(' + o.input->select(p | 'S3DocumentName'.equalsIgnoreCase(p.type.name))->first().name().apply_parameterMethodClassicIn() 
+  + ' + ".ocsp/" + i + ".der").' + 'with bucket'.apply_methodDefault() + '(' + 'props storage'.apply_attributeFinal() + '.' + 'bucket'.apply_methodGet() + '())' + '.' 
+  + 'with content'.apply_methodDefault() + '(new ByteArrayInputStream(' + 'timestamp result'.apply_attributeFinal() + '.' + 'ocsp responses'.apply_methodGet() 
+  + '().get(i))).build();' + o.lineSeparator() + 'client storage'.apply_attributeFinal() + '.' + 'upload'.apply_methodDefault() + '(' 
+  + 'ocsp content'.apply_variableDefault() + ');}' + o.lineSeparator() + ' ' + o.lineSeparator()
+  
+  + 'for (int i = 0; i < ' + 'timestamp result'.apply_variableDefault() + '.' + 'crls'.apply_methodGet() + '().size(); i++) {'
+  + o.nameClassS3InputParamsImpl() + ' ' + 'crls content'.apply_variableDefault() + ' = ' + o.nameClassS3InputParamsImpl() + '.builder().' 
+  + 'with key'.apply_methodDefault() + '(' + o.input->select(p | 'S3DocumentName'.equalsIgnoreCase(p.type.name))->first().name().apply_parameterMethodClassicIn() 
+  + ' + ".crls/" + i + ".cer").' + 'with bucket'.apply_methodDefault() + '(' + 'props storage'.apply_attributeFinal() + '.' + 'bucket'.apply_methodGet() + '())' + '.' 
+  + 'with content'.apply_methodDefault() + '(new ByteArrayInputStream(' + 'timestamp result'.apply_attributeFinal() + '.' + 'crls'.apply_methodGet() 
+  + '().get(i))).build();' + o.lineSeparator() + 'client storage'.apply_attributeFinal() + '.' + 'upload'.apply_methodDefault() + '(' 
+  + 'crls content'.apply_variableDefault() + ');}' + o.lineSeparator() + ' ' + o.lineSeparator()
+ 
+ /]
+   
 [comment écriture de l'opération de download pour un document avec stockage S3./]
 [query private writeS3Get(o : soa::Operation) : String = let opt = o.output->first().isOptional() in o.nameClassS3InputParamsImpl() 
   + ' ' + 'request content'.apply_variableDefault() + ' = ' + o.nameClassS3InputParamsImpl() + '.builder().' + 'with key'.apply_methodDefault() 
@@ -1261,9 +1346,10 @@
   ->first().name().apply_parameterMethodClassicIn() + ')' else '' endif + if (o.has_metaS3Retention()) then '.' + 'with retention mode'.apply_methodDefault() 
   + '("' + o.get_metaS3Retention() + '").' + 'with retain until'.apply_methodDefault() + '("' + o.get_metaS3RetentionDuration() + '")' else '' endif
   + if (o.is_metaS3Immutable()) then '.' + 'with immutable'.apply_methodDefault() + '(true)' else '' endif + '.' + 'with content'.apply_methodDefault() 
-  + '(' + o.input->select(p | 'S3DocumentIn'.equalsIgnoreCase(p.type.name))->first().name().apply_parameterMethodClassicIn() 
-  + ').build();' + o.lineSeparator() + 'client storage'.apply_attributeFinal() + '.' + 'upload'.apply_methodDefault() 
-  + '(' + 'request content'.apply_variableDefault() + ');' + o.lineSeparator() + 'return null;'/]
+  + '(' + o.input->select(p | 'S3DocumentIn'.equalsIgnoreCase(p.type.name))->first().name().apply_parameterMethodClassicIn() + ').build();' + o.lineSeparator() 
+  + 'client storage'.apply_attributeFinal() + '.' + 'upload'.apply_methodDefault() + '(' + 'request content'.apply_variableDefault() + ');' + o.lineSeparator() 
+  + if (o.has_metaS3Timestamp()) then o.lineSeparator() + o.writeS3TimestampStorage() else '' endif + if (o.has_metaS3Signature()) then  o.lineSeparator() 
+  + o.writeS3SignatureStorage() else '' endif + o.lineSeparator() + 'return null;'/]
   
 [comment écriture de l'opération de delete pour un document avec stockage S3./]
 [query private writeS3Delete(o : soa::Operation) : String = o.nameClassS3InputParamsImpl() 

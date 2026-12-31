@@ -108,8 +108,11 @@
 [comment retourne le package pour les classes génériques concernant les services rest./]
 [query public namePackageApplicationBase(any : ecore::EObject) : String = 'app'/]
   
+[comment retourne le package pour les classe génériques concernant la signature et l'horodatage des documents./]
+[query public namePackageSignatureBase(any : ecore::EObject) : String = 'app.document.signature'/]
+  
 [comment retourne le package pour les classes génériques concernant les services s3./]
-[query public namePackageS3Base(any : ecore::EObject) : String = 'app.storage.s3'/]
+[query public namePackageS3Base(any : ecore::EObject) : String = 'app.document.storage'/]
   
 [comment retourne le package pour les classes génériques concernant les traitements automatiques./]
 [query public namePackageBatchBase(any : ecore::EObject) : String = 'app.batch'/]

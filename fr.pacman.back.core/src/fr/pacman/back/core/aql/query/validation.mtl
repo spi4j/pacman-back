@@ -12,7 +12,6 @@
 
 [import fr::pacman::back::core::service::DtoEntityUtils/]
 [import fr::pacman::back::core::service::DatabaseUtils/]
-[import fr::pacman::back::core::service::InheritanceUtils/]
 
 [comment liste des requêtes possibles au niveau des références pour les entités. 
 
